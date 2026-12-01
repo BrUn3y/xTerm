@@ -2,10 +2,10 @@
 
 A desktop terminal built with Electron, React, TypeScript, xterm.js, and node-pty. An industrial interface in orange, paper, and carbon.
 
-[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.8.0/xTerm-0.8.0-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
+[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.9.0/xTerm-0.9.0-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
 
-Version `0.8.0` adds Antigravity and Gemini CLI icons and live models, a working scan animation, and a glowing Dual AI card for two visible agents sharing a project.
-See the [release notes](docs/releases/v0.8.0.md) for installation and validation.
+Version `0.9.0` adds selectable Original/Monolith themes in Light/Dark, angular lettering and technical motion, and persistent command history with Up/Down recall.
+See the [release notes](docs/releases/v0.9.0.md) for installation and validation.
 Downloads include macOS Apple Silicon DMG/ZIP, Linux x64 AppImage and SHA-256
 checksums. Install updates manually; the in-app updater is still in development.
 
@@ -38,6 +38,15 @@ signing credentials. A Developer ID and notarization are required for trusted
 Apple distribution.
 
 ## Appearance
+
+Choose **Original** or **Monolith** in **Preferences → Themes**, then choose
+**Light** or **Dark** independently. Original keeps the paper/carbon and orange
+interface. Monolith uses black, white and graphite equipment panels, clipped
+corners, fine circuit artwork and monochrome Dual AI lighting. Both themes
+cover the terminal, sidebar, Explorer and settings. CLI logos and semantic ANSI
+colors retain their identities. Your choice is saved across relaunches;
+existing installations keep Original and their current color mode.
+See [theme previews and validation](docs/themes.md).
 
 The entire interface is in English, including application menus, preferences, tooltips, and application error messages. File names and shell output come from the filesystem and your existing shell configuration.
 
@@ -119,6 +128,14 @@ Native paths are obtained through Electron's `webUtils.getPathForFile` bridge wi
 Listing a folder reads its directory entries without consulting child metadata or following symlink targets. File size and dates are read on demand for selected regular files. This avoids incidental access to protected Desktop/Documents folders from a home-directory listing. macOS can still request permission when you explicitly open a protected folder or run a command that accesses it.
 
 ## Keyboard shortcuts
+
+At a shell prompt, **↑ / ↓** browse the shell's command history and return to
+your empty draft. History is saved between sessions and application restarts.
+zsh uses `.zsh_history` in the original shell configuration directory; Bash
+uses `~/.bash_history`. A custom `HISTFILE` or an explicit history opt-out in
+your shell configuration takes precedence. Commands are saved locally using
+native shell history; arrow keys remain available to foreground CLI programs.
+The history fix applies to newly opened terminal sessions.
 
 | Action | macOS |
 | --- | --- |

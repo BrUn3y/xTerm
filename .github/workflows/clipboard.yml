@@ -9,6 +9,8 @@ on:
       - 'scripts/test-clipboard-desktop.mjs'
       - 'scripts/test-opencode-desktop.mjs'
       - 'scripts/test-google-agents-desktop.mjs'
+      - 'scripts/test-themes-desktop.mjs'
+      - 'scripts/test-history-desktop.mjs'
       - 'package*.json'
       - '.github/workflows/clipboard.yml'
   workflow_dispatch:
@@ -36,6 +38,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Native shell history
+        run: ELECTRON_RUN_AS_NODE=1 npx --no-install electron --test tests/history-pty.integration.cjs
       - name: Native clipboard on macOS
         if: runner.os == 'macOS'
         run: npm run test:clipboard-desktop
@@ -54,3 +58,15 @@ jobs:
       - name: Google CLI and Dual AI on Linux
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:google-agents-desktop
+      - name: Visual themes on macOS
+        if: runner.os == 'macOS'
+        run: npm run test:themes-desktop
+      - name: Visual themes on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:themes-desktop
+      - name: History keyboard on macOS
+        if: runner.os == 'macOS'
+        run: npm run test:history-desktop
+      - name: History keyboard on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:history-desktop

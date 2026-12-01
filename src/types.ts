@@ -29,6 +29,7 @@ export interface Tab { id: string; panes: Pane[]; activePane: string }
 export interface Settings {
   font: string; fontSize: number; lineHeight: number; cursor: 'block' | 'bar' | 'underline';
   theme: 'light' | 'dark'; background: 'blueprint' | 'clean' | 'contours';
+  visualTheme: 'original' | 'monolith';
   showHidden: boolean; scrollback: number; motion: boolean;
 }
 export interface TerminalHandle {
