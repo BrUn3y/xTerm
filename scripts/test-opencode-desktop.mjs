@@ -63,10 +63,19 @@ try {
   await card.getByText('Claude Sonnet 4.6', {exact: true}).waitFor();
   await input.press('Control+c');
   await card.waitFor({state: 'detached'});
-  await page.waitForFunction(height => document.querySelector('.xterm-rows > div')?.getBoundingClientRect().height === height, shellHeight);
+  // Resizing across displays and loading font metrics can round cell heights
+  // differently. Check restored reading spacing against the full-screen cell,
+  // rather than requiring the first and last pixel measurements to be equal.
+  await page.waitForFunction(height => document.querySelector('.xterm-rows > div')?.getBoundingClientRect().height > height, fullscreenHeight);
+  assert.ok(Math.abs(await rowHeight() - fullscreenHeight * 1.65) < 2,
+    'Returning to the shell restores the configured 1.65 line spacing');
   assert.deepEqual(errors, []);
   console.log('PASS OpenCode: foreground PTY detection, local mark, centered model and live changes, compact full-screen cells, Light/Dark layouts, shell spacing restored. Uses a local TUI fixture.');
 } catch (error) {
+  console.error('Terminal metrics:', await application?.firstWindow().then(page => page.locator('.xterm-rows').evaluate(rows => ({
+    font: getComputedStyle(rows).font, lineHeight: getComputedStyle(rows).lineHeight,
+    cellHeight: rows.firstElementChild?.getBoundingClientRect().height, pixelRatio: devicePixelRatio,
+  }))).catch(() => null));
   await application?.firstWindow().then(page => page.screenshot({path: path.join(output, 'failure.png')})).catch(() => {});
   throw error;
 } finally {
