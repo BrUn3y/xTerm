@@ -36,6 +36,11 @@ try {
   };
   const launch = provider => `${quote(process.execPath)} ${quote(path.join(root, `tests/fixtures/${provider}.cjs`))}`;
   const ready = pane => pane.locator('.xterm-rows').filter({hasText: 'GOOGLE_TEST>'}).waitFor();
+  const stop = async pane => {
+    await pane.locator('.terminal-mount').click();
+    await pane.locator('textarea').press('Control+c');
+    await ready(pane);
+  };
   await ready(panes.first());
   await run(panes.first(), `cd ${quote(project)}`);
   await run(panes.first(), launch('agy'));
@@ -86,7 +91,7 @@ try {
   await page.getByRole('button', {name: 'Close preferences', exact: true}).click();
   assert.equal(await dual.locator('.agent-circuit path').evaluate(element => getComputedStyle(element).animationName), 'none');
   assert.notEqual(await page.locator('.agent-frame').evaluate(element => getComputedStyle(element).filter), 'none', 'Dual identity keeps a steady glow with motion disabled');
-  await panes.nth(1).locator('textarea').press('Control+c');
+  await stop(panes.nth(1));
   await dual.waitFor({state: 'detached'});
   await run(panes.nth(1), `cd ${quote(path.join(project, 'src'))}`);
   await run(panes.nth(1), launch('gemini'));
@@ -95,7 +100,7 @@ try {
   await dual.waitFor({state: 'detached'});
   await page.getByRole('tab').first().click();
   await dual.waitFor();
-  await panes.nth(1).locator('textarea').press('Control+c');
+  await stop(panes.nth(1));
   await run(panes.nth(1), `cd ${quote(path.join(home, 'unrelated'))}`);
   await run(panes.nth(1), launch('gemini'));
   await page.getByRole('region', {name: 'Gemini CLI harness activity', exact: true}).waitFor();
