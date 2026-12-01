@@ -8,11 +8,12 @@ import type {Terminal} from '@xterm/xterm';
 export function terminalViewLines(terminal: Terminal): string[] {
   const buffer = terminal.buffer.active;
   const lines: string[] = [];
+  let continuation = '';
   for (let row = terminal.rows - 1; row >= 0 && lines.length < 8; row--) {
     const line = buffer.getLine(buffer.baseY + row);
-    if (!line?.translateToString(true).trim()) continue;
+    if (!line || !line.translateToString(true).trim() && !continuation) continue;
     let text = '', previous = '';
-    for (let col = 0; col < line.length; col++) {
+    for (let col = 0; col < Math.min(line.length, terminal.cols); col++) {
       const cell = line.getCell(col);
       if (!cell || !cell.getWidth()) continue;
       const color = `${cell.getFgColorMode()}:${cell.getFgColor()}`;
@@ -20,6 +21,11 @@ export function terminalViewLines(terminal: Terminal): string[] {
       text += cell.getChars() || ' ';
       previous = color;
     }
+    // Split panes can wrap a model identifier across physical rows. Report
+    // logical lines so the monitor does not mistake a prefix for the full model.
+    text = (text + continuation).slice(0, 1000);
+    continuation = '';
+    if (line.isWrapped && row > 0) {continuation = text; continue;}
     if (text.trim()) lines.push(text.trimEnd());
   }
   // A centered OpenCode composer can sit above the last eight screen rows.

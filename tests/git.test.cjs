@@ -55,9 +55,10 @@ test('no remote, non-GitHub URLs and multiline values fail closed', () => {
 test('Git errors are silent; remote-query failure preserves branch and change count', async () => {
   const run = async (_file, args) => {
     if (args[0] === 'config') throw new Error('No remotes');
+    if (args[0] === 'rev-parse') return {stdout: '/tmp/repo\n'};
     return {stdout: args[0] === 'branch' ? '' : ' M file.txt\n'};
   };
-  assert.deepEqual(await gitInfo('/tmp/repo', run), {branch: 'detached', changed: 1, github: null});
+  assert.deepEqual(await gitInfo('/tmp/repo', run), {branch: 'detached', changed: 1, github: null, root: '/tmp/repo'});
   assert.equal(await gitInfo('/tmp/repo', async () => {throw new Error('Git missing or timeout');}), null);
 });
 
@@ -69,7 +70,7 @@ test('real Git discovers parent repositories, isolated worktrees and remote chan
   const git = (...args) => exec('git', args, {cwd: repo});
   await git('init', '--initial-branch=main');
   assert.equal(await gitInfo(plain), null);
-  assert.deepEqual(await gitInfo(nested), {branch: 'main', changed: 0, github: null});
+  assert.deepEqual(await gitInfo(nested), {branch: 'main', changed: 0, github: null, root: await require('node:fs/promises').realpath(repo)});
   await git('remote', 'add', 'origin', 'https://gitlab.com/owner/repo.git');
   assert.equal((await gitInfo(nested)).github, null);
   await git('remote', 'add', 'upstream', 'https://github.com/upstream/project.git');
@@ -81,6 +82,7 @@ test('real Git discovers parent repositories, isolated worktrees and remote chan
   await git('worktree', 'add', '-b', 'fixture', worktree);
   await mkdir(path.join(worktree, 'child'));
   assert.deepEqual((await gitInfo(path.join(worktree, 'child'))).github, repository);
+  assert.equal((await gitInfo(path.join(worktree, 'child'))).root, await require('node:fs/promises').realpath(worktree));
   await git('remote', 'remove', 'origin'); await git('remote', 'remove', 'upstream');
   assert.equal((await gitInfo(nested)).github, null);
 });

@@ -9,6 +9,9 @@ test('identify native and interpreted harnesses without matching text in prompts
     ['node /opt/homebrew/lib/node_modules/bobshell/dist/bob.js chat', 'bob'],
     ['node /opt/homebrew/bin/bob', 'bob'],
     ['node /usr/lib/node_modules/@google/gemini-cli/dist/index.js', 'gemini'],
+    ['/Users/me/.local/bin/agy --model gemini-4-hydrogen', 'antigravity'],
+    ['antigravity.exe --model gemini-4-neon', 'antigravity'],
+    ['node --max-old-space-size=18432 /opt/homebrew/bin/gemini', 'gemini'],
     ['opencode --model provider/model', 'opencode'],
     ['python /home/me/bin/aider --model model-a', 'aider'],
     ['/usr/bin/my-harness --model local/model', 'custom'],
@@ -16,6 +19,33 @@ test('identify native and interpreted harnesses without matching text in prompts
   assert.equal(identifyHarness('node server.js --prompt "please use codex"'), null);
   assert.equal(identifyHarness('echo claude --model secret'), null);
   assert.equal(identifyHarness('zsh -c codex'), null);
+  assert.equal(identifyHarness('node server.js --prompt "agy antigravity gemini"'), null);
+});
+
+test('Google CLI models come from their headers and footer columns, including live changes', () => {
+  for (const [provider, output, model] of [
+    ['antigravity', 'Gemini 4 Hydrogen (High)', 'Gemini 4 Hydrogen'],
+    ['antigravity', '? for shortcuts           auto · Gemini 4 Hydrogen · high', 'Gemini 4 Hydrogen'],
+    ['antigravity', 'auto · Gemini 4 Hydrogen · high', 'Gemini 4 Hydrogen'],
+    ['antigravity', '\x1b[20;1Hauto\t · \tGemini 4 Neon\t · high', 'Gemini 4 Neon'],
+    ['antigravity', 'plan · Claude Sonnet 4.6 · medium', 'Claude Sonnet 4.6'],
+    ['gemini', '~/project · no sandbox · gemini-2.5-pro · 98% context left', 'gemini-2.5-pro'],
+    ['gemini', 'gemini-2.5-flash (100% context left)', 'gemini-2.5-flash'],
+    ['gemini', '~/project · Auto (Gemini 3) · 2% used', 'Auto (Gemini 3)'],
+    ['gemini', 'Consider gemini-2.5-pro or Gemini 4 Hydrogen for this task', null],
+    ['codex', 'auto · Gemini 4 Hydrogen · high', null],
+  ]) assert.equal(modelFromOutput(output, provider), model, output);
+  for (const provider of ['antigravity', 'gemini']) {
+    const monitor = new AgentMonitor(() => {});
+    const footer = provider === 'antigravity' ? 'auto · Gemini 4 Hydrogen · high' : 'no sandbox · gemini-2.5-pro · 0% used';
+    for (const character of footer) monitor.observeOutput(character);
+    monitor.setProcess({pid: 42, provider, name: provider, model: null});
+    assert.equal(monitor.agent.model, provider === 'antigravity' ? 'Gemini 4 Hydrogen' : 'gemini-2.5-pro');
+    monitor.observeScreen(provider === 'antigravity' ? 'auto · Gemini 4 Neon · high' : 'no sandbox · gemini-2.5-flash · 1% used');
+    assert.equal(monitor.agent.model, provider === 'antigravity' ? 'Gemini 4 Neon' : 'gemini-2.5-flash');
+    monitor.setProcess(null);
+    assert.equal(monitor.agent, null);
+  }
 });
 
 test('read only explicitly supplied model arguments', () => {
