@@ -27,6 +27,12 @@ test('screen reports retain a centered composer, color boundaries and wide chara
     assert.equal(modelFromOutput(lines.join('\n'), 'opencode'), 'GPT-6.1 Sol');
     await new Promise(resolve => terminal.write('\x1b[2J\x1b[H' + 'row\r\n'.repeat(12), resolve));
     assert.equal(terminalViewLines(terminal).length, 8, 'IPC reports stay bounded');
+    terminal.resize(36, 50);
+    await new Promise(resolve => terminal.write('\x1b[2J\x1b[Hno sandbox · gemini-2.5-pro · 98% context left', resolve));
+    assert.equal(modelFromOutput(terminalViewLines(terminal).join('\n'), 'gemini'), 'gemini-2.5-pro');
+    terminal.resize(20, 50);
+    await new Promise(resolve => terminal.write('\x1b[2J\x1b[Hauto · Gemini 4 Hydrogen · high', resolve));
+    assert.equal(modelFromOutput(terminalViewLines(terminal).join('\n'), 'antigravity'), 'Gemini 4 Hydrogen');
   } finally {
     terminal.dispose();
     await server.close();

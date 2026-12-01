@@ -44,14 +44,15 @@ function githubFromConfig(output) {
 
 async function gitInfo(cwd, run = exec) {
   try {
-    const [{stdout: branch}, {stdout: status}, github] = await Promise.all([
+    const [{stdout: branch}, {stdout: status}, github, {stdout: root}] = await Promise.all([
       run('git', ['branch', '--show-current'], {cwd, timeout: 2500, maxBuffer: 65536}),
       run('git', ['status', '--porcelain', '-uno'], {cwd, timeout: 2500, maxBuffer: 262144}),
       run('git', ['config', '--local', '--null', '--get-regexp', '^remote\\..*\\.url$'],
         {cwd, timeout: 2500, maxBuffer: 65536})
         .then(({stdout}) => githubFromConfig(stdout)).catch(() => null),
+      run('git', ['rev-parse', '--show-toplevel'], {cwd, timeout: 2500, maxBuffer: 65536}),
     ]);
-    return {branch: branch.trim() || 'detached', changed: status.trim() ? status.trim().split('\n').length : 0, github};
+    return {branch: branch.trim() || 'detached', changed: status.trim() ? status.trim().split('\n').length : 0, github, root: root.trim()};
   } catch { return null; }
 }
 

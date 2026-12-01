@@ -8,6 +8,7 @@ on:
       - 'tests/**'
       - 'scripts/test-clipboard-desktop.mjs'
       - 'scripts/test-opencode-desktop.mjs'
+      - 'scripts/test-google-agents-desktop.mjs'
       - 'package*.json'
       - '.github/workflows/clipboard.yml'
   workflow_dispatch:
@@ -47,3 +48,9 @@ jobs:
       - name: OpenCode on Linux
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:opencode-desktop
+      - name: Google CLI and Dual AI on macOS
+        if: runner.os == 'macOS'
+        run: npm run test:google-agents-desktop
+      - name: Google CLI and Dual AI on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:google-agents-desktop

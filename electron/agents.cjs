@@ -5,6 +5,7 @@ const providers = [
   { id: 'codex', name: 'Codex', commands: ['codex'], paths: ['@openai/codex/'] },
   { id: 'claude', name: 'Claude Code', commands: ['claude', 'claude-code'], paths: ['@anthropic-ai/claude-code/'] },
   { id: 'bob', name: 'Bob', commands: ['bob', 'bob-shell'], paths: ['bobshell/'] },
+  { id: 'antigravity', name: 'Antigravity', commands: ['agy', 'antigravity'], paths: [] },
   { id: 'gemini', name: 'Gemini CLI', commands: ['gemini'], paths: ['@google/gemini-cli/'] },
   { id: 'opencode', name: 'OpenCode', commands: ['opencode'], paths: ['opencode-ai/'] },
   { id: 'aider', name: 'Aider', commands: ['aider'], paths: ['aider-chat/'] },
@@ -23,7 +24,7 @@ const providers = [
 function words(command) {
   return (command.match(/"(?:\\.|[^"\\])*"|'[^']*'|\S+/g) || []).map(word => word.replace(/^(['"])(.*)\1$/, '$2'));
 }
-const safeModel = value => typeof value === 'string' && /^[\w][\w .:/@+-]{0,99}$/.test(value.trim()) ? value.trim() : null;
+const safeModel = value => typeof value === 'string' && /^[\w][\w .:/@+()-]{0,99}$/.test(value.trim()) ? value.trim() : null;
 function modelFromArgs(command) {
   const args = words(command);
   // Python's -m selects a module, not an LLM.
@@ -94,6 +95,16 @@ function modelFromOutput(output, provider) {
   const lines = stripVTControlCharacters(positioned).split(/[\r\n]/).slice(-90);
   for (let index = lines.length - 1; index >= 0; index--) {
     const line = lines[index].replace(/^[\s│┃╭╰─•>*]+/, '').trim();
+    if (provider === 'antigravity') {
+      const footer = /^(?:\? for shortcuts\s+)?(?:auto|plan|accept[- ]edits|manual)\s*·\s*([^·]+?)\s*·\s*(?:low|medium|high|xhigh|max)\s*$/i.exec(line);
+      const header = /^((?:Gemini|Claude|GPT)[\w .+-]{0,80})\s+\((?:low|medium|high|xhigh|max)\)$/i.exec(line);
+      if (footer || header) return safeModel((footer || header)[1]);
+    }
+    if (provider === 'gemini') {
+      // Gemini's footer separates configurable columns with a middle dot.
+      const footer = /(?:^|[·│]\s*)(gemini-[\w.-]+|Auto(?: \(Gemini [\d.]+\))?)(?=\s*(?:[·│]|$|\(\s*\d+% context left\)))/i.exec(line);
+      if (footer) return safeModel(footer[1]);
+    }
     const labeled = /^(?:model|using model|active model|selected model)\s*[:=]\s*["']?([\w][\w./:@+-]*)/i.exec(line);
     if (labeled) return safeModel(labeled[1]);
     if (provider === 'codex') {
