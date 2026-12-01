@@ -40,3 +40,9 @@ jobs:
       - name: Native clipboard on Linux
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:clipboard-desktop
+      - name: OpenCode on macOS
+        if: runner.os == 'macOS'
+        run: npm run test:opencode-desktop
+      - name: OpenCode on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:opencode-desktop

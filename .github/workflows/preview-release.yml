@@ -74,6 +74,16 @@ jobs:
       - name: Native clipboard on Linux
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:clipboard-desktop
+      - name: OpenCode and Explorer on macOS
+        if: runner.os == 'macOS'
+        run: |
+          npm run test:opencode-desktop
+          npm run test:explorer-desktop
+      - name: OpenCode and Explorer on Linux
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a npm run test:opencode-desktop
+          xvfb-run -a npm run test:explorer-desktop
       - name: Package without publishing
         run: npx --no-install electron-builder ${{ matrix.builder }} --publish never
       - name: Verify macOS signatures and installed DMG/ZIP terminals
