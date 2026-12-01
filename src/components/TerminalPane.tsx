@@ -6,7 +6,7 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import { ArrowDownToLine, ArrowUpRight, CornerDownLeft, RotateCcw, X } from 'lucide-react';
 import type { Pane, Settings, TerminalHandle } from '../types';
 import { themeColors, basename } from '../settings';
-import { adaptTerminalRows } from '../terminal-appearance';
+import { adaptTerminalRows, terminalViewLines } from '../terminal-appearance';
 import {FILE_PATH_MIME, pathsFromDropData, quoteDroppedPaths} from '../lib/dropped-paths.mjs';
 import {bindTerminalInput} from '../lib/terminal-input';
 import {createAppKeyHandler} from '../lib/terminal-keyboard.mjs';
@@ -66,8 +66,7 @@ export default function TerminalPane(props: Props) {
     const reportView = () => {
       viewTimer = undefined;
       if (disposed) return;
-      const buffer = terminal.buffer.active;
-      const lines = Array.from({length:Math.min(8,terminal.rows)},(_,index)=>buffer.getLine(buffer.baseY + terminal.rows - Math.min(8,terminal.rows) + index)?.translateToString(true) || '');
+      const lines = terminalViewLines(terminal);
       const text = lines.join('\n');
       if (text !== lastView) {lastView=text;desktop.reportTerminalView(pane.id,lines);}
     };
@@ -106,6 +105,14 @@ export default function TerminalPane(props: Props) {
       if (disposed || !container.current?.offsetWidth || !container.current?.offsetHeight) return;
       try { fit.fit(); } catch { /* Panel is being mounted. */ }
     };
+    // Full-screen TUIs draw block art and borders across adjacent cells.
+    // Keep the user's reading spacing in the shell and restore it on exit.
+    let bufferFrame = 0;
+    const bufferListener = terminal.buffer.onBufferChange(buffer => {
+      terminal.options.lineHeight = buffer.type === 'alternate' ? 1 : current.current.settings.lineHeight;
+      cancelAnimationFrame(bufferFrame);
+      bufferFrame = requestAnimationFrame(safeFit);
+    });
     const observer = new ResizeObserver(safeFit); observer.observe(container.current);
     current.current.onHandle(pane.id, {
       focus: () => terminal.focus(), clear: () => { terminal.clear(); desktop.clearTerminal(pane.id); terminal.focus(); },
@@ -136,7 +143,8 @@ export default function TerminalPane(props: Props) {
     return () => {
       disposed = true; observer.disconnect(); unsubscribeData(); unsubscribeCwd(); unsubscribeExit();
       clearTimeout(viewTimer);
-      dataListener.dispose(); resizeListener.dispose(); renderListener.dispose(); terminal.dispose();
+      cancelAnimationFrame(bufferFrame);
+      bufferListener.dispose(); dataListener.dispose(); resizeListener.dispose(); renderListener.dispose(); terminal.dispose();
       termRef.current = null; fitRef.current = null; current.current.onHandle(pane.id, null);
     };
   }, []);
@@ -145,7 +153,7 @@ export default function TerminalPane(props: Props) {
     if (!terminal) return;
     terminal.options.fontFamily = settings.font;
     terminal.options.fontSize = settings.fontSize;
-    terminal.options.lineHeight = settings.lineHeight;
+    terminal.options.lineHeight = terminal.buffer.active.type === 'alternate' ? 1 : settings.lineHeight;
     terminal.options.cursorStyle = settings.cursor;
     terminal.options.scrollback = settings.scrollback;
     terminal.options.theme = themeColors[settings.theme];

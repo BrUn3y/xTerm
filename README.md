@@ -2,10 +2,10 @@
 
 A desktop terminal built with Electron, React, TypeScript, xterm.js, and node-pty. An industrial interface in orange, paper, and carbon.
 
-[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.6.1/xTerm-0.6.1-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
+[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.7.0/xTerm-0.7.0-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
 
-Version `0.6.1` restores automatic detection of foreground coding harnesses.
-See the [release notes](docs/releases/v0.6.1.md) for installation and validation.
+Version `0.7.0` adds the OpenCode mark and live composer model, fixes block art in full-screen TUIs, and opens Explorer text files in vi.
+See the [release notes](docs/releases/v0.7.0.md) for installation and validation.
 Downloads include macOS Apple Silicon DMG/ZIP, Linux x64 AppImage and SHA-256
 checksums. Install updates manually; the in-app updater is still in development.
 
@@ -58,6 +58,12 @@ locally for offline use and retains its proportions and colors in both themes.
 See [artwork source and validation](docs/bob-artwork.md).
 
 Automatic process detection covers Codex, Claude Code, Bob, Gemini CLI, OpenCode, Aider, Goose, GitHub Copilot, Cursor Agent, Amp, Cline, Droid, Qwen Code, Continue, Pi, OpenHands, and custom executables ending in `-agent` or `-harness`. Detection is limited to descendants in the terminal's foreground process group, so unrelated or background agents do not appear in the card.
+
+OpenCode uses its bundled official mark. The card reads the model from the Build,
+Plan, Explore, or General composer row, retaining color boundaries to distinguish
+model display names from custom provider names. Centered composers remain visible
+to detection in tall windows. Full-screen applications use compact cell spacing
+and continuous block glyphs; returning to the shell restores your line spacing.
 
 Models are read from `--model`, `-m`, Codex's `-c model=...`, recognizable model headers, or the live Codex footer (for example, `GPT-6.1-Sol high · ~`). The bottom terminal rows are also read through xterm.js's public buffer API so models remain detectable when a harness draws its footer character by character with cursor positioning. If a harness does not expose its model, the card says **Not reported**. It does not guess from account settings. **Working**, **Ready for input**, and **Needs attention** use terminal signals; when precise activity is unavailable, the neutral status is **Running**. These signals are a best-effort interpretation of each CLI's output, not provider API telemetry. Automatic process detection uses `ps` on macOS/Linux; Windows harnesses can use the reporting protocol below.
 
@@ -135,6 +141,8 @@ npm test            # OSC parsing and preservation of zsh/bash configuration
 npm run test:pty    # Native PTY, TTY, resize, Unicode, paths, Ctrl+C, and exit
 npm run build       # Strict TypeScript checking and production compilation
 npm run test:clipboard-desktop # Native clipboard, paste shortcuts, and PTY bytes
+npm run test:opencode-desktop # OpenCode PTY fixture, live models, block art and themes
+npm run test:explorer-desktop # vi routing, scrolling, saving, and write failures
 npm run test:remote-ui # Mobile browser pairing, input, reconnection, and shutdown
 ```
 

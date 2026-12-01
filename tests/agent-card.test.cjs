@@ -20,7 +20,7 @@ test('AgentCard renders bundled Bob artwork and preserves other providers and th
     assert.match(html, /src="\/src\/assets\/bob-standing-BECrMjXJ\.webp"/);
     assert.doesNotMatch(html, /class="bob-avatar"/);
     assert.doesNotMatch(html, /https?:\/\/bob\.ibm\.com/);
-    for (const [provider, name] of [['codex', 'OpenAI'], ['claude', 'Claude']]) {
+    for (const [provider, name] of [['codex', 'OpenAI'], ['claude', 'Claude'], ['opencode', 'OpenCode']]) {
       const other = renderToStaticMarkup(createElement(AgentCard, {agent: {...base, provider, name}}));
       assert.match(other, new RegExp(`alt="${name}"`));
       assert.doesNotMatch(other, /class="bob-artwork"|class="bob-avatar"/);

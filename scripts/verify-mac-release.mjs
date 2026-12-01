@@ -26,7 +26,13 @@ function verify(app, format) {
     env: {...process.env, XTERM_DESKTOP_TEST_EXECUTABLE: executable,
       XTERM_UI_TEST_OUTPUT: path.join(output, `verification-${format}`)},
   });
-  console.log(`PASS ${format}: bundle signature, version, startup, native PTY and clipboard regressions`);
+  for (const script of ['scripts/test-opencode-desktop.mjs', 'scripts/test-explorer-desktop.mjs']) {
+    run(process.execPath, [script], {
+      env: {...process.env, XTERM_DESKTOP_TEST_EXECUTABLE: executable,
+        XTERM_UI_TEST_OUTPUT: path.join(output, `verification-${format}`)},
+    });
+  }
+  console.log(`PASS ${format}: bundle signature, version, startup, native PTY, clipboard, OpenCode and Explorer regressions`);
 }
 
 try {

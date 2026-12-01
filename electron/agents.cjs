@@ -106,6 +106,13 @@ function modelFromOutput(output, provider) {
       const pretty = /^(?:[✻✳*]\s*)?((?:Opus|Sonnet|Haiku)\s+\d+(?:[.-]\d+)*)(?:\s|$|[·|])/i.exec(line);
       if (pretty) return pretty[1];
     }
+    if (provider === 'opencode') {
+      // The composer displays "Build · <model> <provider> · <variant>".
+      // Screen reports retain color boundaries as tabs to separate display
+      // names with spaces from custom provider names without guessing either.
+      const metadata = /^(?:Build|Plan|Explore|General)(?:\s+auto)?\s+·[ \t]+([^\t·│]+)/i.exec(line);
+      if (metadata && line.includes('\t')) return safeModel(metadata[1]);
+    }
   }
   return null;
 }
@@ -137,7 +144,7 @@ class AgentMonitor {
     if (!this.agent || this.agent.pid !== process.pid) {
       this.agent = {provider: process.provider, name: process.name, model: process.model, modelSource: process.model ? 'argument' : null, status: 'running', activitySource: 'process', pid: process.pid, startedAt: this.now()};
       const plain = stripVTControlCharacters(this.raw);
-      const model = modelFromOutput(this.screen, process.provider) || modelFromOutput(plain, process.provider);
+      const model = modelFromOutput(this.screen, process.provider) || modelFromOutput(this.raw, process.provider);
       if (model) { this.agent.model = model; this.agent.modelSource = 'reported'; }
       const status = statusFromOutput(plain);
       if (status) { this.agent.status = status; this.agent.activitySource = 'terminal'; this.lastActivity = this.now(); }

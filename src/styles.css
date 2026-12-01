@@ -78,6 +78,7 @@
 @media(max-width:1100px) { .theme-toggle > span { display: none; } .theme-toggle { width: 36px; padding: 9px; } .workspace-header-actions { gap: 7px; } .workspace-title h1 { max-width: 300px; } }
 .shell-caption { height: 32px; min-height: 32px; }
 .terminal-mount .xterm { background-color: transparent !important; }
+.terminal-mount .xterm-rows span.xterm-block-glyphs { -webkit-text-fill-color: transparent; background-repeat: no-repeat; }
 .theme-light .terminal-mount .xterm-rows span.xterm-adapted-bg { background-color: var(--surface-muted) !important; }
 .theme-light .terminal-mount .xterm-rows span.xterm-adapted-fg { color: var(--xterm-adapted-fg) !important; }
 .tab-panes:has(.terminal-pane:nth-child(2)) .shell-caption { height: 28px; min-height: 28px; }
@@ -106,6 +107,7 @@
 .agent-identity { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; }
 .agent-avatar { width: clamp(32px,15cqh,88px); height: clamp(32px,15cqh,88px); flex-shrink: 0; background: #293025; display: grid; place-items: center; border: 1px solid #ffffff35; border-radius: 6px; color: #fff8ed; }
 .agent-avatar img { width: 63%; height: 63%; filter: brightness(0) invert(1); }
+.agent-avatar.provider-opencode img { filter: none; object-fit: contain; }
 .agent-avatar > svg { width: 67%; height: 67%; }
 .agent-avatar.provider-claude { background: #fff2df; color: #b8492f; }.agent-avatar.provider-claude img { width: 74%; height: 74%; filter: none; }
 .agent-avatar.provider-bob img.bob-artwork { width: 90%; height: 90%; object-fit: contain; object-position: center; filter: none; }
