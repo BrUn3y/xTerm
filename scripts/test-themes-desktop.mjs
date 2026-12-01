@@ -31,6 +31,36 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.locator('.xterm-rows').filter({hasText: 'THEME_TEST>'}).waitFor();
   const input = page.locator('.xterm-helper-textarea').first();
+  await page.getByRole('button', {name: 'Preferences', exact: false}).click();
+  await page.getByRole('button', {name: 'Monolith theme', exact: true}).click();
+  await page.getByRole('button', {name: 'Close preferences', exact: true}).click();
+  assert.equal(await page.evaluate(async () => {await document.fonts.load('900 28px Orbitron'); return document.fonts.check('900 28px Orbitron');}), true);
+  for (const mode of ['light','dark']) {
+    if (await page.locator('html').getAttribute('data-theme') !== mode) await page.getByRole('button', {name: `Switch to ${mode} mode`, exact: true}).click();
+    for (const size of [{width:1480,height:940},{width:980,height:620}]) {
+      await app.evaluate(({BrowserWindow}, size) => BrowserWindow.getAllWindows()[0].setSize(size.width,size.height),size);
+      assert.equal(await page.locator('.poster-main > span').evaluate(element => {
+        const text=element.getBoundingClientRect(), card=element.closest('.poster').getBoundingClientRect();
+        return getComputedStyle(element).fontFamily.includes('Orbitron') && text.left >= card.left && text.right <= card.right && text.bottom <= card.bottom;
+      }), true, 'The angular title fits expanded and compact posters');
+      await page.screenshot({animations:'disabled',path:path.join(output,`monolith-poster-${mode}-${size.width}.png`)});
+      if(size.width===1480) await page.locator('.poster').screenshot({animations:'disabled',path:path.join(output,`monolith-poster-${mode}-card.png`)});
+    }
+  }
+  assert.notEqual(await page.locator('.monolith-wave').evaluate(element => getComputedStyle(element).animationName),'none');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await page.locator('.monolith-wave').evaluate(element => getComputedStyle(element).animationName),'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.getByRole('button', {name:'Preferences',exact:false}).click();
+  await page.getByRole('checkbox', {name:'Animate background',exact:true}).uncheck();
+  await page.getByRole('button', {name:'Close preferences',exact:true}).click();
+  assert.equal(await page.locator('.monolith-wave').evaluate(element => getComputedStyle(element).animationName),'none');
+  await page.getByRole('button', {name:'Preferences',exact:false}).click();
+  await page.getByRole('checkbox', {name:'Animate background',exact:true}).check();
+  await page.getByRole('button', {name:'Close preferences',exact:true}).click();
+  assert.equal(await page.locator('video').count(),0,'Technical motion uses native vector artwork, without video');
+  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1480,940));
+  await page.getByRole('button', {name:'Switch to light mode',exact:true}).click();
   await input.pressSequentially("printf 'PRESERVED_THEME_BUFFER\\n'");
   await input.press('Enter');
   await page.locator('.xterm-rows').filter({hasText: 'PRESERVED_THEME_BUFFER'}).waitFor();

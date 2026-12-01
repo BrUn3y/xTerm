@@ -7,6 +7,7 @@ import bobArtwork from '../assets/bob-standing-BECrMjXJ.webp';
 import antigravityLogo from '../assets/antigravity.svg';
 import geminiLogo from '../assets/gemini-cli.png';
 import type { AgentInfo } from '../types';
+import {MonolithPulse} from './MonolithArtwork';
 
 export const agentStatusLabels = {working: 'Working', ready: 'Ready for input', attention: 'Needs attention', running: 'Running'};
 export function AgentLogo({agent}: {agent: AgentInfo}) {
@@ -38,7 +39,7 @@ export default function AgentCard({agent, peers = [], project = '', activeId, mo
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [agent?.startedAt]);
-  if (!agent) return <div className="poster" aria-hidden="true"><div className="poster-top"><span>NO. 001 — XTERM</span><span>↗</span></div><div className="poster-main"><span>MAKE<br/>IT<br/>HAPPEN<span className="poster-period">.</span></span><div className="poster-orbit"/></div><div className="poster-bottom"><span>LESS NOISE.<br/>MORE POSSIBILITIES.</span><div className="barcode"/></div><div className="poster-cross">+</div></div>;
+  if (!agent) return <div className="poster" aria-hidden="true"><div className="poster-top"><span>NO. 001 — XTERM</span><span>↗</span></div><div className="poster-main"><span>MAKE<br/>IT<br/>HAPPEN<span className="poster-period">.</span></span><div className="poster-orbit"/></div><MonolithPulse/><div className="poster-bottom"><span>LESS NOISE.<br/>MORE POSSIBILITIES.</span><div className="barcode"/></div><div className="poster-cross">+</div></div>;
   const dual = peers.length > 1;
   const working = dual ? peers.some(peer => peer.agent.status === 'working') : agent.status === 'working';
   return <div className={`agent-frame ${dual ? 'is-dual' : ''} ${motion ? '' : 'motion-off'}`}>

@@ -129,6 +129,14 @@ Listing a folder reads its directory entries without consulting child metadata o
 
 ## Keyboard shortcuts
 
+At a shell prompt, **↑ / ↓** browse the shell's command history and return to
+your empty draft. History is saved between sessions and application restarts.
+zsh uses `.zsh_history` in the original shell configuration directory; Bash
+uses `~/.bash_history`. A custom `HISTFILE` or an explicit history opt-out in
+your shell configuration takes precedence. Commands are saved locally using
+native shell history; arrow keys remain available to foreground CLI programs.
+The history fix applies to newly opened terminal sessions.
+
 | Action | macOS |
 | --- | --- |
 | New tab | ⌘ T |

@@ -8,7 +8,14 @@ Selection is saved automatically. Reset defaults returns to Original / Light.
 
 Monolith takes its direction from industrial graphic panels: monochrome layered
 surfaces, clipped corners, registration marks, diagonal hatching and circuit
-traces. The artwork is native SVG/CSS and uses bundled fonts. It requires no
+traces. The idle poster uses the angular **Orbitron Black** typeface, bundled
+under the SIL Open Font License. Animated scan lines, circuit signals, waveform
+traces, rotating dial marks and tracking reticles extend the technical style.
+Motion takes cues from [this supplied reference](https://mx.pinterest.com/pin/80431543340421609/);
+no video or third-party footage is embedded. **Animate background** and system
+**Reduce Motion** disable the moving effects.
+
+The artwork is native SVG/CSS and uses bundled fonts. It requires no
 external font or image downloads. Provider logos keep their original colors;
 terminal ANSI colors remain semantic. Clean hides the decorative terminal art.
 Dual AI uses a neutral edge glow and independent agent states.
@@ -21,6 +28,8 @@ saved Light/Dark mode, typography, line spacing and motion settings.
 ![Monolith Dark with Dual AI](assets/themes/monolith-dark.webp)
 
 ![Theme and color-mode selection](assets/themes/settings.webp)
+
+![Angular idle poster and technical motion details](assets/themes/poster.webp)
 
 ## Validation
 

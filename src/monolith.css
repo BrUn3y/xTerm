@@ -1,3 +1,5 @@
+@font-face { font-family: 'Orbitron'; src: url('./assets/fonts/orbitron-black.ttf') format('truetype'); font-style: normal; font-weight: 900; font-display: swap; }
+
 /* Monolith is a separate visual family. Color mode remains an independent choice. */
 :root[data-visual-theme='monolith'], .visual-monolith {
   --paper: #f4f4f3;
@@ -108,12 +110,31 @@
 /* Contrasting equipment plates retain the providers' original color artwork. */
 .visual-monolith .poster, .visual-monolith .agent-card, .visual-monolith .remote-card, .visual-monolith .ssh-card { background: var(--mono-panel); color: var(--mono-panel-ink); }
 .visual-monolith .poster::before, .visual-monolith .agent-card::before, .visual-monolith .remote-card::before { border-color: var(--mono-panel-line); }
-.visual-monolith .poster-main { font: 500 clamp(25px,16cqw,37px)/.98 var(--mono); letter-spacing: -2.8px; }
-.visual-monolith .poster-main > span { display: inline-block; transform: skewY(-5deg); }
+.visual-monolith .poster-main { font: 900 clamp(23px,14.7cqw,32px)/1.12 'Orbitron',var(--mono); letter-spacing: -1.2px; }
+.visual-monolith .poster-main > span { display: inline-block; transform: none; }
 .visual-monolith .poster-period { color: var(--mono-panel-muted); }
 .visual-monolith .poster-orbit { border-radius: 0; transform: rotate(-45deg); border-color: var(--mono-panel-line); }
 .visual-monolith .poster-orbit::before, .visual-monolith .poster-orbit::after { border-radius: 0; border-color: var(--mono-panel-line); }
 .visual-monolith .poster-cross { width: 45%; height: 17px; font-size: 0; bottom: 55px; right: 0; background: repeating-linear-gradient(135deg,var(--mono-panel-ink) 0 3px,transparent 3px 8px); opacity: .3; }
+.monolith-poster-motion { display: none; }
+.visual-monolith .monolith-poster-motion { display: block; position: absolute; width: 110%; height: min(42%,160px); right: -8%; bottom: 22%; color: var(--mono-panel-ink); pointer-events: none; opacity: .3; }
+.monolith-grid { stroke: currentColor; stroke-width: .4; opacity: .35; }
+.monolith-wave { stroke: currentColor; stroke-width: .8; stroke-dasharray: 95 105; animation: monolith-wave-flow 10s linear infinite; }
+.monolith-dial { stroke: currentColor; stroke-width: .7; stroke-dasharray: 25 9; transform-origin: 143px 49px; animation: monolith-dial-turn 24s linear infinite; }
+.monolith-target { stroke: currentColor; stroke-width: .7; animation: monolith-target-track 12s ease-in-out infinite alternate; }
+.monolith-signal-path { stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 20 180; animation: monolith-trace-flow 12s linear infinite; }
+.monolith-grid-plane { opacity: .35; }
+.monolith-reticle { stroke: currentColor; stroke-width: .8; animation: monolith-reticle-track 16s ease-in-out infinite alternate; }
+.monolith-scan-line { stroke: currentColor; stroke-width: .8; opacity: .5; animation: monolith-scan-travel 14s linear infinite; }
+@keyframes monolith-wave-flow { to { stroke-dashoffset: -200; } }
+@keyframes monolith-dial-turn { to { transform: rotate(360deg); } }
+@keyframes monolith-target-track { to { transform: translate(50px,35px); } }
+@keyframes monolith-trace-flow { to { stroke-dashoffset: -200; } }
+@keyframes monolith-reticle-track { to { transform: translate(50px,-55px); } }
+@keyframes monolith-scan-travel { to { transform: translateY(300px); } }
+.visual-monolith .background-clean .monolith-artwork { display: none; }
+.visual-monolith.motion-off .monolith-artwork *, .visual-monolith.motion-off .monolith-poster-motion * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .monolith-scan-line { display: none; } }
 .visual-monolith .barcode { background: repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px,currentColor 3px 5px,transparent 5px 6px,currentColor 6px 7px,transparent 7px 10px); }
 .visual-monolith .agent-card-top i, .visual-monolith .agent-status > i, .visual-monolith .agent-dual-signal > i { background: var(--mono-panel-ink); }
 .visual-monolith .agent-hero-art > i { border-color: var(--mono-panel-line); }

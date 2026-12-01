@@ -237,7 +237,7 @@ export default function App() {
   });
   const activeFont = fonts.find(font => font.value === settings.font)?.name || 'Monospace';
   const totalSessions = tabs.reduce((total, tab) => total + tab.panes.length, 0);
-  return <div className={`app theme-${settings.theme} visual-${settings.visualTheme}`}>
+  return <div className={`app theme-${settings.theme} visual-${settings.visualTheme} ${settings.motion ? '' : 'motion-off'}`}>
     <div className="titlebar"><div className="traffic-space">{info?.platform !== 'darwin' && <div className="window-buttons"><button title="Minimize" onClick={() => window.desktop?.windowAction('minimize')}><Minus size={12}/></button><button title="Maximize" onClick={() => window.desktop?.windowAction('maximize')}><Square size={10}/></button><button title="Close window" onClick={() => window.desktop?.windowAction('close')}><X size={12}/></button></div>}</div><span className="titlebar-center"><span className="titlebar-emblem">⌘</span> A SPACE TO CREATE</span><div className="titlebar-right"><span className="titlebar-version">v{info?.version || '0.5.0'}</span><button title="Command palette (⌘ K)" onClick={() => showOverlay('palette')}><Command size={12}/><span>K</span></button></div></div>
     <div className="app-body">
       <aside className="sidebar">
