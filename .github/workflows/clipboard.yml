@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'scripts/test-clipboard-desktop.mjs'
+      - 'scripts/test-opencode-desktop.mjs'
       - 'package*.json'
       - '.github/workflows/clipboard.yml'
   workflow_dispatch:
