@@ -5,7 +5,7 @@ import { SearchAddon } from '@xterm/addon-search';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { ArrowDownToLine, ArrowUpRight, CornerDownLeft, RotateCcw, X } from 'lucide-react';
 import type { Pane, Settings, TerminalHandle } from '../types';
-import { themeColors, basename } from '../settings';
+import { terminalTheme, basename } from '../settings';
 import { adaptTerminalRows, terminalViewLines } from '../terminal-appearance';
 import {FILE_PATH_MIME, pathsFromDropData, quoteDroppedPaths} from '../lib/dropped-paths.mjs';
 import {bindTerminalInput} from '../lib/terminal-input';
@@ -50,7 +50,7 @@ export default function TerminalPane(props: Props) {
     const terminal = new Terminal({
       fontFamily: settings.font, fontSize: settings.fontSize, lineHeight: settings.lineHeight,
       cursorStyle: settings.cursor, cursorBlink: true, allowTransparency: true,
-      theme: themeColors[settings.theme], scrollback: settings.scrollback,
+      theme: terminalTheme(settings), scrollback: settings.scrollback,
       macOptionIsMeta: true, macOptionClickForcesSelection: true, rightClickSelectsWord: true,
       allowProposedApi: false, logLevel: 'off', minimumContrastRatio: 4.5,
       // Applications opt in; unnegotiated shells keep their legacy key encoding.
@@ -71,7 +71,7 @@ export default function TerminalPane(props: Props) {
       if (text !== lastView) {lastView=text;desktop.reportTerminalView(pane.id,lines);}
     };
     const renderListener = terminal.onRender(({start,end}) => {
-      if (container.current) adaptTerminalRows(container.current, current.current.settings.theme, start, end);
+      if (container.current) adaptTerminalRows(container.current, current.current.settings.theme, start, end, current.current.settings.visualTheme);
       if (!viewTimer) viewTimer=setTimeout(reportView,150);
     });
     termRef.current = terminal; fitRef.current = fit;
@@ -156,7 +156,7 @@ export default function TerminalPane(props: Props) {
     terminal.options.lineHeight = terminal.buffer.active.type === 'alternate' ? 1 : settings.lineHeight;
     terminal.options.cursorStyle = settings.cursor;
     terminal.options.scrollback = settings.scrollback;
-    terminal.options.theme = themeColors[settings.theme];
+    terminal.options.theme = terminalTheme(settings);
     terminal.refresh(0, terminal.rows - 1);
     void document.fonts.ready.then(() => { try { if (container.current?.offsetWidth) fitRef.current?.fit(); } catch {} });
   }, [settings]);

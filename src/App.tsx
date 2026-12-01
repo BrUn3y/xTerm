@@ -7,9 +7,10 @@ import AgentCard from './components/AgentCard';
 import SshCard from './components/SshCard';
 import RemoteModeCard from './components/RemoteModeCard';
 import GitHubLink from './components/GitHubLink';
+import MonolithArtwork from './components/MonolithArtwork';
 import {FILE_PATH_MIME} from './lib/dropped-paths.mjs';
 import {useSharedAgents} from './use-shared-agents';
-import { basename, fonts, loadSettings, shortPath } from './settings';
+import { basename, fonts, loadSettings, shortPath, terminalTheme } from './settings';
 import type { AppInfo, Pane, RemoteState, Settings, Tab, TerminalHandle } from './types';
 
 const uid = () => crypto.randomUUID();
@@ -88,9 +89,10 @@ export default function App() {
   useEffect(() => { localStorage.setItem('xterm.settings', JSON.stringify(settings)); }, [settings]);
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.theme === 'dark' ? '#20221f' : '#f3f2ed');
+    document.documentElement.dataset.visualTheme = settings.visualTheme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', terminalTheme(settings).background);
     window.desktop?.setAppearance(settings.theme);
-  }, [settings.theme]);
+  }, [settings.theme, settings.visualTheme]);
   const toggleTheme = () => setSettings(current => ({...current, theme: current.theme === 'light' ? 'dark' : 'light'}));
   useEffect(() => { localStorage.setItem('xterm.projects', JSON.stringify(projects)); }, [projects]);
   useEffect(() => { if (shell) localStorage.setItem('xterm.shell', shell); }, [shell]);
@@ -235,7 +237,7 @@ export default function App() {
   });
   const activeFont = fonts.find(font => font.value === settings.font)?.name || 'Monospace';
   const totalSessions = tabs.reduce((total, tab) => total + tab.panes.length, 0);
-  return <div className={`app theme-${settings.theme}`}>
+  return <div className={`app theme-${settings.theme} visual-${settings.visualTheme}`}>
     <div className="titlebar"><div className="traffic-space">{info?.platform !== 'darwin' && <div className="window-buttons"><button title="Minimize" onClick={() => window.desktop?.windowAction('minimize')}><Minus size={12}/></button><button title="Maximize" onClick={() => window.desktop?.windowAction('maximize')}><Square size={10}/></button><button title="Close window" onClick={() => window.desktop?.windowAction('close')}><X size={12}/></button></div>}</div><span className="titlebar-center"><span className="titlebar-emblem">⌘</span> A SPACE TO CREATE</span><div className="titlebar-right"><span className="titlebar-version">v{info?.version || '0.5.0'}</span><button title="Command palette (⌘ K)" onClick={() => showOverlay('palette')}><Command size={12}/><span>K</span></button></div></div>
     <div className="app-body">
       <aside className="sidebar">
@@ -258,7 +260,7 @@ export default function App() {
         <div className="sidebar-footer"><button onClick={() => showOverlay('settings')}><Settings2 size={16}/><span>Preferences</span><kbd>⌘ ,</kbd></button><button className="help-button" title="Keyboard shortcuts" onClick={() => showOverlay('help')}><CircleHelp size={16}/></button></div>
       </aside>
       <main className="main-workspace">
-        <header className="workspace-header"><div><div className="workspace-eyebrow"><span className="orange-square"/> YOUR SPACE. YOUR PACE.</div><div className="workspace-title"><h1>{basename(cwd) || 'My workspace'}<span>_</span></h1><span className="workspace-badge"><i className="live-dot"/> LOCAL</span></div></div><div className="workspace-header-actions">
+        <header className="workspace-header"><div><div className="workspace-eyebrow"><span className="orange-square"/> {settings.visualTheme === 'monolith' ? 'MONOLITH / SERIES 02' : 'YOUR SPACE. YOUR PACE.'}</div><div className="workspace-title"><h1>{basename(cwd) || 'My workspace'}<span>_</span></h1><span className="workspace-badge"><i className="live-dot"/> LOCAL</span></div></div><div className="workspace-header-actions">
           {activePane && <GitHubLink key={`${activeTabId}:${activePane.id}:${activePane.cwd}`} cwd={activePane.cwd} refreshKey={refreshKey} onError={notify}/>}
           <button className="theme-toggle" type="button" title={settings.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} aria-label={settings.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} aria-pressed={settings.theme === 'dark'} onClick={toggleTheme}>{settings.theme === 'light' ? <Moon size={15}/> : <Sun size={15}/>}<span>{settings.theme === 'light' ? 'Dark mode' : 'Light mode'}</span></button><button className="open-folder-button" onClick={() => void chooseFolder()}><FolderOpen size={15}/><span>Open folder</span><ArrowUpRight size={14}/></button></div></header>
         <div className="workspace-toolbar"><div className="breadcrumb"><Folder size={13}/><span>{home && cwd ? shortPath(cwd, home).split('/').slice(0,-1).join('/') || '~' : '~'}</span><ChevronRight size={12}/><strong>{basename(cwd) || 'workspace'}</strong></div><div className="toolbar-actions">{window.desktop && <button type="button" className="remote-toolbar" aria-pressed={remoteOpen || remoteState.status !== 'disabled'} onClick={openRemote}><Radio size={14}/>{remoteAction}</button>}<button title="Search terminal (⌘ F)" className={`icon-button ${search ? 'active' : ''}`} onClick={openSearch}><Search size={15}/></button><button title="Split pane (⌘ D). Click again to change orientation." className="icon-button" onClick={split}><PanelLeftClose size={16}/></button><span className="toolbar-divider"/><button title="Appearance settings" className="icon-button" onClick={() => showOverlay('settings')}><SlidersHorizontal size={15}/></button><button title={explorer ? 'Hide explorer (⌘ B)' : 'Show explorer (⌘ B)'} className={`icon-button ${explorer ? 'active' : ''}`} onClick={() => setExplorer(!explorer)}>{explorer ? <PanelRightClose size={16}/> : <PanelRightOpen size={16}/>}</button></div></div>
@@ -268,7 +270,7 @@ export default function App() {
             {search && <form className="terminal-search" onSubmit={event => { event.preventDefault(); runSearch(); }}><Search size={14}/><input ref={searchInput} aria-label="Search terminal" placeholder="Search terminal…" value={searchQuery} onChange={event => { setSearchQuery(event.target.value); runSearch(event.target.value); }}/>{searchQuery && <span className={!searchFound ? 'search-no-match' : ''}>{searchFound ? 'Match found' : 'No results'}</span>}<button type="button" title="Previous match" onClick={() => runSearch(searchQuery, true)}><ChevronDown size={14} style={{transform:'rotate(180deg)'}}/></button><button type="submit" title="Next match"><ChevronDown size={14}/></button><button type="button" title="Close search" onClick={closeSearch}><X size={14}/></button></form>}
             <div className="terminal-panes">{tabs.map(tab => <div key={tab.id} className={`tab-panes split-${splitDirection}`} style={{display: tab.id === activeTabId ? 'flex' : 'none'}}>{tab.panes.map(pane => <TerminalPane key={pane.id} pane={pane} settings={settings} active={pane.id === tab.activePane} visible={tab.id === activeTabId} split={tab.panes.length > 1} onUpdate={updatePane} onHandle={onHandle} onFocus={focusPane} onClose={closePane} onRestart={restartPane}/>)}</div>)}{!tabs.length && <div className="connecting-state"><LoaderCircle className="spinning" size={25}/><h2>{window.desktop ? 'Preparing your workspace…' : 'Made for your desktop.'}</h2><p>{window.desktop ? 'Connecting to your local shell.' : 'Run npm run dev to open xTerm with your real shell.'}</p></div>}</div>
             <div className="terminal-bottom"><span><i className={status === 'running' ? 'live-dot' : 'idle-dot'}/>{status === 'running' ? 'Session connected' : status === 'connecting' ? 'Connecting…' : status === 'exited' ? 'Session ended' : status === 'error' ? 'Connection error' : 'Web preview'}</span><span className="terminal-bottom-hint">ONE IDEA. ONE COMMAND. <ArrowUpRight size={12}/></span><span>{activePane?.pid ? `PID ${activePane.pid}` : '—'}</span></div>
-            <div className="terminal-artwork" aria-hidden="true"><div className="artwork-label">INPUT / OUTPUT<br/>ENDLESS POSSIBILITIES</div><div className="artwork-lines"/><span className="artwork-cross cross-one">+</span><span className="artwork-cross cross-two">+</span><div className="artwork-corner"/><div className="artwork-scan"/><span className="artwork-number">01</span></div>
+            <div className="terminal-artwork" aria-hidden="true">{settings.visualTheme === 'monolith' && <MonolithArtwork/>}<div className="artwork-label">INPUT / OUTPUT<br/>ENDLESS POSSIBILITIES</div><div className="artwork-lines"/><span className="artwork-cross cross-one">+</span><span className="artwork-cross cross-two">+</span><div className="artwork-corner"/><div className="artwork-scan"/><span className="artwork-number">01</span></div>
           </div>
           {explorer && <Explorer cwd={cwd} home={home} settings={settings} editor={activePane?.editor} onOpenFile={openFile} onSaveFile={saveFile} onNavigate={navigate} onHidden={() => setSettings(value => ({...value, showHidden: !value.showHidden}))} onError={notify} refreshKey={refreshKey}/>}
         </div>

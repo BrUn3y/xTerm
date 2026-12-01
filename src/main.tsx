@@ -5,5 +5,6 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@xterm/xterm/css/xterm.css';
 import './styles.css';
+import './monolith.css';
 import App from './App';
 ReactDOM.createRoot(document.getElementById('root')!).render(<App />);

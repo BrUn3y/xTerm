@@ -9,6 +9,7 @@ on:
       - 'scripts/test-clipboard-desktop.mjs'
       - 'scripts/test-opencode-desktop.mjs'
       - 'scripts/test-google-agents-desktop.mjs'
+      - 'scripts/test-themes-desktop.mjs'
       - 'package*.json'
       - '.github/workflows/clipboard.yml'
   workflow_dispatch:
@@ -54,3 +55,9 @@ jobs:
       - name: Google CLI and Dual AI on Linux
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:google-agents-desktop
+      - name: Visual themes on macOS
+        if: runner.os == 'macOS'
+        run: npm run test:themes-desktop
+      - name: Visual themes on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:themes-desktop

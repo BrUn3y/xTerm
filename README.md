@@ -39,6 +39,15 @@ Apple distribution.
 
 ## Appearance
 
+Choose **Original** or **Monolith** in **Preferences → Themes**, then choose
+**Light** or **Dark** independently. Original keeps the paper/carbon and orange
+interface. Monolith uses black, white and graphite equipment panels, clipped
+corners, fine circuit artwork and monochrome Dual AI lighting. Both themes
+cover the terminal, sidebar, Explorer and settings. CLI logos and semantic ANSI
+colors retain their identities. Your choice is saved across relaunches;
+existing installations keep Original and their current color mode.
+See [theme previews and validation](docs/themes.md).
+
 The entire interface is in English, including application menus, preferences, tooltips, and application error messages. File names and shell output come from the filesystem and your existing shell configuration.
 
 - **Light mode** uses the same paper background for the terminal and main workspace. Neutral dark ANSI input panels from CLI applications are adapted to a light surface with readable text; semantic colored backgrounds are preserved. Dark mode restores the original application colors without changing the terminal buffer.
