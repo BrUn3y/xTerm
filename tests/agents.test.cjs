@@ -133,3 +133,27 @@ test('screen reports do not create agents or cross terminal boundaries',()=>{
   first.setProcess({pid:42,provider:'codex',name:'Codex',model:null});
   assert.equal(first.agent.model,'GPT-6.1-Sol'); assert.equal(second.agent,null);
 });
+
+test('OpenCode reads the composer model separately from provider and variant labels', () => {
+  for (const [footer, expected] of [
+    ['┃  Build\t · \tGPT-6.1 Sol\t ICA Global Instance', 'GPT-6.1 Sol'],
+    ['Plan\t · \tClaude Sonnet 4.6\t Anthropic\t · high', 'Claude Sonnet 4.6'],
+    ['Build auto\t · \tcustom/model-v2\t My Private Provider', 'custom/model-v2'],
+  ]) assert.equal(modelFromOutput(footer, 'opencode'), expected);
+  assert.equal(modelFromOutput('Discuss GPT-6.1 Sol and OpenCode', 'opencode'), null);
+  assert.equal(modelFromOutput('Build · GPT-6.1 Sol ICA Global Instance', 'opencode'), null,
+    'Do not guess where a custom model name ends');
+  assert.equal(modelFromOutput('Build\t · \tGPT-6.1 Sol\t ICA Global Instance', 'codex'), null);
+});
+
+test('OpenCode rendered metadata updates the model after process discovery and redraws', () => {
+  const monitor = new AgentMonitor(() => {});
+  monitor.observeScreen('Build\t · \tGPT-6.1 Sol\t ICA Global Instance');
+  monitor.setProcess({pid: 42, provider: 'opencode', name: 'OpenCode', model: null});
+  assert.equal(monitor.agent.model, 'GPT-6.1 Sol');
+  assert.equal(monitor.agent.modelSource, 'reported');
+  monitor.observeScreen('Plan\t · \tcustom/model-v2\t My Provider\t · high');
+  assert.equal(monitor.agent.model, 'custom/model-v2');
+  monitor.setProcess(null);
+  assert.equal(monitor.agent, null);
+});

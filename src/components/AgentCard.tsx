@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Activity, ArrowUpRight, Bot, ChevronRight, Cpu, Sparkles } from 'lucide-react';
 import openaiLogo from '../assets/openai.svg';
 import claudeLogo from '../assets/claude.svg';
+import opencodeLogo from '../assets/opencode.svg';
 import bobArtwork from '../assets/bob-standing-BECrMjXJ.webp';
 import type { AgentInfo } from '../types';
 
@@ -9,6 +10,7 @@ export const agentStatusLabels = {working: 'Working', ready: 'Ready for input', 
 export function AgentLogo({agent}: {agent: AgentInfo}) {
   if (agent.provider === 'codex') return <img src={openaiLogo} alt="OpenAI"/>;
   if (agent.provider === 'claude') return <img src={claudeLogo} alt="Claude"/>;
+  if (agent.provider === 'opencode') return <img src={opencodeLogo} alt="OpenCode"/>;
   if (agent.provider === 'bob') return <img className="bob-artwork" src={bobArtwork} alt="IBM Bob"/>;
   if (agent.provider === 'gemini') return <Sparkles size={27}/>;
   return <Bot size={28}/>;
