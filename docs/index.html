@@ -17,7 +17,7 @@
     <meta property="og:url" content="https://brun3y.github.io/xTerm/" />
     <meta
       property="og:image"
-      content="https://brun3y.github.io/xTerm/assets/xterm-light.webp"
+      content="https://brun3y.github.io/xTerm/assets/xterm-workspace-light.webp"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <title>xTerm — A space to create.</title>
@@ -43,8 +43,8 @@
         >
         <span class="header-note mono">A SPACE TO CREATE</span>
         <nav aria-label="Main navigation">
-          <a class="nav-detail" href="#features">Features</a>
           <a class="nav-detail" href="#remote-mode">Remote Mode</a>
+          <a class="nav-detail" href="#features">Features</a>
           <a class="nav-detail" href="#in-focus">In focus</a>
           <a href="https://github.com/BrUn3y/xTerm"
             >GitHub <span aria-hidden="true">↗</span></a
@@ -74,12 +74,8 @@
             </h1>
             <div class="hero-aside">
               <p class="hero-intro">
-                A terminal with a different point of view.
-              </p>
-              <p>
-                A little less noise. A lot more room to build. Your familiar
-                shell, coding agents, and files, together in a thoughtfully
-                crafted desktop workspace.
+                Run shells and coding agents side by side. Pick up your
+                terminal session <a href="#remote-mode">from your phone</a>.
               </p>
               <div class="download-buttons">
                 <a
@@ -110,7 +106,7 @@
                 >
               </div>
               <span class="download-meta mono"
-                >V0.9.0 · APPLE SILICON · LINUX X64 · FREE &amp; OPEN SOURCE</span
+                >V0.9.0 · APPLE SILICON · LINUX X64 · OPEN SOURCE</span
               >
             </div>
           </div>
@@ -138,17 +134,25 @@
           <figure class="hero-preview">
             <a
               class="screenshot-link"
-              href="assets/xterm-light.webp"
+              href="assets/xterm-workspace-light.webp"
               data-zoom
-              data-caption="xTerm in Light mode — your terminal and files, side by side."
-              ><img
-                id="workspace-preview"
-                src="assets/xterm-light.webp"
-                alt="xTerm in Light mode, with a real zsh session, the orange Make It Happen poster, and the built-in file explorer."
-                width="1480"
-                height="940"
-                fetchpriority="high"
-              /><span class="zoom-hint mono"
+              data-caption="xTerm v0.9.0 in Light mode — two shell panes and a file explorer."
+              ><picture>
+                <source
+                  media="(max-width: 760px)"
+                  srcset="assets/xterm-workspace-light-detail.webp"
+                  width="790"
+                  height="460"
+                />
+                <img
+                  id="workspace-preview"
+                  src="assets/xterm-workspace-light.webp"
+                  alt="A split terminal and the file explorer in xTerm v0.9.0, in Light mode."
+                  width="1480"
+                  height="914"
+                  fetchpriority="high"
+                />
+              </picture><span class="zoom-hint mono"
                 >EXPAND <span aria-hidden="true">↗</span></span
               ></a
             >
@@ -158,7 +162,7 @@
                 <span id="preview-caption"
                   >PAPER. ORANGE. POSSIBILITIES.</span
                 ></span
-              ><span class="mono">REAL APP. REAL SHELL.</span>
+              ><span class="mono">EXPAND SCREENSHOT <span aria-hidden="true">↗</span></span>
             </figcaption>
           </figure>
           <div class="spec-strip mono">
@@ -169,12 +173,90 @@
         </section>
 
         <section
+          class="remote-section section"
+          id="remote-mode"
+          aria-labelledby="remote-mode-title"
+        >
+          <div class="remote-intro">
+            <div>
+              <span class="eyebrow mono">02 / REMOTE MODE</span>
+              <h2 id="remote-mode-title">
+                Your terminal.<br />Now on your phone<span class="orange-text">.</span>
+              </h2>
+            </div>
+            <p>
+              Check a running command or respond to your coding agent in your phone’s
+              browser. xTerm keeps running on your computer, even when the screen is locked.
+            </p>
+          </div>
+          <div class="remote-showcase">
+            <div class="remote-demo">
+              <div class="remote-demo-heading">
+                <h3 class="mono">DEMO / ONE COMMAND, TWO SCREENS</h3>
+                <button type="button" class="remote-demo-replay mono" hidden>
+                  <span aria-hidden="true">↻</span> Replay demo
+                </button>
+              </div>
+              <div class="remote-demo-flow">
+                <div>
+                  <span class="mono">01 / RUN ON DESKTOP</span>
+                  <code><span aria-hidden="true">$ </span>npm test</code>
+                </div>
+                <span class="remote-demo-arrow" aria-hidden="true">→</span>
+                <div>
+                  <span class="mono">02 / SEE IT ON YOUR PHONE</span>
+                  <output class="mono" aria-live="polite">✓ 3 tests passed</output>
+                </div>
+              </div>
+            </div>
+            <div class="remote-gallery">
+              <figure class="remote-preview">
+                <a class="screenshot-link" href="assets/xterm-remote-mode.png" data-zoom
+                  data-caption="xTerm on desktop with Remote Mode ready to pair. The example QR opens this page.">
+                  <img src="assets/xterm-remote-mode.png"
+                    alt="The xTerm desktop workspace with an orange Remote Mode card showing a sample pairing QR next to the active terminal."
+                    width="1220" height="748" loading="lazy" />
+                  <span class="zoom-hint mono">EXPAND <span aria-hidden="true">↗</span></span>
+                </a>
+                <figcaption>Desktop · Sample QR</figcaption>
+              </figure>
+              <figure class="remote-preview">
+                <a class="screenshot-link" href="assets/xterm-remote-mobile.png" data-zoom
+                  data-caption="The same sample terminal in the mobile browser, with live output, time remaining, and touch keys.">
+                  <img src="assets/xterm-remote-mobile.png"
+                    alt="A phone browser connected to xTerm shows the same sample terminal output, an access countdown, and touch keys."
+                    width="780" height="1520" loading="lazy" />
+                  <span class="zoom-hint mono">EXPAND <span aria-hidden="true">↗</span></span>
+                </a>
+                <figcaption>Phone · Live terminal</figcaption>
+              </figure>
+            </div>
+          </div>
+          <p class="remote-requirements remote-install">
+            <strong>To get started:</strong> On macOS, run <code class="mono">brew install cloudflared</code>.
+            <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/">Other installation options <span aria-hidden="true">↗</span></a>
+          </p>
+          <ol class="remote-steps">
+            <li><strong>Choose what to share.</strong> Open <strong>Enable Remote Mode</strong>
+              in xTerm, select the terminals, and set view or command permissions for 1–5 hours.</li>
+            <li><strong>Pair your phone.</strong> Scan the QR from your own xTerm window within
+              five minutes. If commands are allowed, tap <strong>Take control</strong> to type
+              with your desktop account’s permissions.</li>
+            <li><strong>End access.</strong> Disable Remote Mode from either device or let it
+              expire. Your local terminals and coding agents keep running.</li>
+          </ol>
+          <p class="remote-requirements">
+            Remote Mode is in beta and uses Cloudflare Quick Tunnels. Keep xTerm open and your computer online.
+          </p>
+        </section>
+
+        <section
           class="features section"
           id="features"
           aria-labelledby="features-title"
         >
           <div class="section-heading">
-            <span class="eyebrow mono">02 / LESS FRICTION. MORE FLOW.</span>
+            <span class="eyebrow mono">03 / LESS FRICTION. MORE FLOW.</span>
             <h2 id="features-title">
               Everything in its place.<br />You in your element<span
                 class="orange-text"
@@ -312,7 +394,7 @@
         <div class="page-shell">
           <div class="focus-heading">
             <div>
-              <span class="eyebrow mono">03 / A CLOSER LOOK</span>
+              <span class="eyebrow mono">04 / A CLOSER LOOK</span>
               <h2 id="focus-title">
                 Made for the way<br />you make things<span class="orange-text"
                   >.</span
@@ -325,35 +407,35 @@
             <figure>
               <a
                 class="screenshot-link"
-                href="assets/xterm-split.webp"
+                href="assets/xterm-workspace-monolith.webp"
                 data-zoom
-                data-caption="Two real shell sessions in Dark mode, with the explorer alongside."
+                data-caption="xTerm v0.9.0 with two terminal panes and the Explorer in Monolith Dark."
                 ><img
-                  src="assets/xterm-split.webp"
-                  alt="xTerm in Dark mode with two terminal panes and the filesystem explorer visible."
+                  src="assets/xterm-workspace-monolith.webp"
+                  alt="xTerm in Monolith Dark with two terminal panes and the file explorer visible."
                   width="1480"
-                  height="940"
+                  height="914"
                   loading="lazy"
                 /><span class="zoom-hint mono"
                   >EXPAND <span aria-hidden="true">↗</span></span
                 ></a
               >
               <figcaption>
-                <span class="mono">01 / TWO PANES. ONE FLOW.</span>
-                <p>Keep the bigger picture in view.</p>
+                <span class="mono">01 / MONOLITH DARK</span>
+                <p>A different look for the same workspace.</p>
               </figcaption>
             </figure>
             <figure>
               <a
                 class="screenshot-link"
-                href="assets/xterm-preferences.webp"
+                href="assets/xterm-workspace-preferences.webp"
                 data-zoom
                 data-caption="xTerm preferences — fonts, appearance, backgrounds, and terminal behavior."
                 ><img
-                  src="assets/xterm-preferences.webp"
-                  alt="xTerm preferences showing the bundled fonts, appearance controls, and terminal customization options."
+                  src="assets/xterm-workspace-preferences.webp"
+                  alt="xTerm preferences showing the Original and Monolith themes, color modes, and typography options."
                   width="1480"
-                  height="940"
+                  height="914"
                   loading="lazy"
                 /><span class="zoom-hint mono"
                   >EXPAND <span aria-hidden="true">↗</span></span
@@ -376,53 +458,6 @@
       </section>
 
       <div class="page-shell">
-        <section class="remote-section section" id="remote-mode" aria-labelledby="remote-mode-title">
-          <div class="remote-intro">
-            <h2 id="remote-mode-title">Remote Mode<span class="orange-text">.</span></h2>
-            <p>
-              Check a running command or respond to your coding agent in your phone’s
-              browser. xTerm keeps running on your computer, even when the screen is locked.
-            </p>
-          </div>
-          <p class="remote-requirements remote-install">
-            Before starting Remote Mode, run <code class="mono">brew install cloudflared</code> on macOS.
-            <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/">Other installation options <span aria-hidden="true">↗</span></a>
-          </p>
-          <div class="remote-gallery">
-            <figure class="remote-preview">
-              <a class="screenshot-link" href="assets/xterm-remote-mode.png" data-zoom
-                data-caption="xTerm on desktop with Remote Mode ready to pair. The example QR opens this page.">
-                <img src="assets/xterm-remote-mode.png"
-                  alt="The xTerm desktop workspace with an orange Remote Mode card showing a sample pairing QR next to the active terminal."
-                  width="1220" height="748" loading="lazy" />
-                <span class="zoom-hint mono">EXPAND <span aria-hidden="true">↗</span></span>
-              </a>
-              <figcaption>Desktop · Sample QR</figcaption>
-            </figure>
-            <figure class="remote-preview remote-preview--phone">
-              <a class="screenshot-link" href="assets/xterm-remote-mobile.png" data-zoom
-                data-caption="The same sample terminal in the mobile browser, with live output, time remaining, and touch keys.">
-                <img src="assets/xterm-remote-mobile.png"
-                  alt="A phone browser connected to xTerm shows the same sample terminal output, an access countdown, and touch keys."
-                  width="780" height="1520" loading="lazy" />
-                <span class="zoom-hint mono">EXPAND <span aria-hidden="true">↗</span></span>
-              </a>
-              <figcaption>Phone · Live terminal</figcaption>
-            </figure>
-          </div>
-          <ol class="remote-steps">
-            <li><strong>Choose what to share.</strong> Open <strong>Enable Remote Mode</strong>
-              in xTerm, select the terminals, and set view or command permissions for 1–5 hours.</li>
-            <li><strong>Pair your phone.</strong> Scan the QR from your own xTerm window within
-              five minutes. If commands are allowed, tap <strong>Take control</strong> to type
-              with your desktop account’s permissions.</li>
-            <li><strong>End access.</strong> Disable Remote Mode from either device or let it
-              expire. Your local terminals and coding agents keep running.</li>
-          </ol>
-          <p class="remote-requirements">
-            Remote Mode is in beta and uses Cloudflare Quick Tunnels. Keep xTerm open and your computer online.
-          </p>
-        </section>
         <section
           class="download-section section"
           id="download"
@@ -436,7 +471,7 @@
             ><i class="poster-orbit"></i><span class="poster-cross">+</span>
           </div>
           <div class="download-content">
-            <span class="eyebrow mono">04 / YOUR NEXT MOVE</span>
+            <span class="eyebrow mono">05 / YOUR NEXT MOVE</span>
             <h2 id="download-title">
               A fresh space.<br />A good place to start<span class="orange-text"
                 >.</span
@@ -508,6 +543,8 @@
             >Source code <span aria-hidden="true">↗</span></a
           ><a href="https://github.com/BrUn3y/xTerm/issues"
             >Say hello <span aria-hidden="true">↗</span></a
+          ><a class="footer-support" href="https://buymeacoffee.com/brun3y"
+            >Buy me a coffee <span aria-hidden="true">↗</span></a
           >
         </div>
       </footer>
@@ -523,18 +560,5 @@
       <img id="expanded-image" alt="" />
       <p id="image-dialog-caption"></p>
     </dialog>
-    <script
-      data-name="BMC-Widget"
-      data-cfasync="false"
-      defer
-      src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
-      data-id="brun3y"
-      data-description="Support me on Buy me a coffee!"
-      data-message="Hey! Thanks for checking out my projects! If you found them useful or inspiring, consider buying me a coffee to fuel the next build ☕"
-      data-color="#FF5F5F"
-      data-position="Right"
-      data-x_margin="18"
-      data-y_margin="18"
-    ></script>
   </body>
 </html>

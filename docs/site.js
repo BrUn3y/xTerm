@@ -1,18 +1,20 @@
 const preview = document.querySelector("#workspace-preview");
+const previewDetail = preview.closest("picture").querySelector("source");
 const previewLink = preview.closest("a");
 const previewCaption = document.querySelector("#preview-caption");
 const appearances = {
   light: {
-    source: "assets/xterm-light.webp",
-    alt: "xTerm in Light mode, with a real zsh session, the orange Make It Happen poster, and the built-in file explorer.",
-    caption: "xTerm in Light mode — your terminal and files, side by side.",
+    source: "assets/xterm-workspace-light.webp",
+    detail: "assets/xterm-workspace-light-detail.webp",
+    alt: "A split terminal and the file explorer in xTerm v0.9.0, in Light mode.",
+    caption: "xTerm v0.9.0 in Light mode — two shell panes and a file explorer.",
     label: "PAPER. ORANGE. POSSIBILITIES.",
   },
   dark: {
-    source: "assets/xterm-dark.webp",
-    alt: "The same xTerm workspace in Dark mode, with a carbon terminal, orange accents, and the built-in file explorer.",
-    caption:
-      "xTerm in Dark mode — the same workspace, a different point of view.",
+    source: "assets/xterm-workspace-dark.webp",
+    detail: "assets/xterm-workspace-dark-detail.webp",
+    alt: "A split terminal and the file explorer in xTerm v0.9.0, in Dark mode.",
+    caption: "xTerm v0.9.0 in Dark mode — two shell panes and a file explorer.",
     label: "CARBON. ORANGE. POSSIBILITIES.",
   },
 };
@@ -21,6 +23,7 @@ document.querySelector(".appearance-switch").hidden = false;
 document.querySelectorAll("[data-appearance]").forEach((button) => {
   button.addEventListener("click", () => {
     const appearance = appearances[button.dataset.appearance];
+    previewDetail.srcset = appearance.detail;
     preview.src = appearance.source;
     preview.alt = appearance.alt;
     previewLink.href = appearance.source;
@@ -30,6 +33,22 @@ document.querySelectorAll("[data-appearance]").forEach((button) => {
       option.setAttribute("aria-pressed", String(option === button));
     });
   });
+});
+
+const replayDemo = document.querySelector(".remote-demo-replay");
+const demoOutput = document.querySelector(".remote-demo output");
+const demoResult = demoOutput.textContent;
+let demoTimer;
+
+replayDemo.hidden = false;
+replayDemo.addEventListener("click", () => {
+  clearTimeout(demoTimer);
+  demoOutput.toggleAttribute("data-running", true);
+  demoOutput.textContent = "Running tests…";
+  demoTimer = setTimeout(() => {
+    demoOutput.textContent = demoResult;
+    demoOutput.removeAttribute("data-running");
+  }, 700);
 });
 
 const dialog = document.querySelector(".image-dialog");
