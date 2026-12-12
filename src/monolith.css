@@ -106,6 +106,7 @@
 .visual-monolith .app-status { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .visual-monolith .app-status button, .visual-monolith .app-status .status-divider, .visual-monolith .app-status .status-logo { color: inherit; }
 .visual-monolith .app-status .live-dot { background: currentColor; }
+.visual-monolith .active-agents { color: inherit; border-color: currentColor; }
 
 /* Contrasting equipment plates retain the providers' original color artwork. */
 .visual-monolith .poster, .visual-monolith .agent-card, .visual-monolith .remote-card, .visual-monolith .ssh-card { background: var(--mono-panel); color: var(--mono-panel-ink); }
