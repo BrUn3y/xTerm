@@ -58,6 +58,7 @@
 @media(max-width:1250px){.directory-summary{font-size:8px;gap:14px}.file-row{font-size:10px}.explorer-count{font-size:6px}.quick-command-bar>.all-commands{font-size:9px}.quick-command-bar>div>span{font-size:6px}.sidebar-label>span{font-size:7px}.brand>.brand-label{display:none}}
 
 .app { background: var(--paper); color: var(--ink); }
+.active-agents { display: inline-flex; align-items: center; gap: 6px; padding-left: 11px; border-left: 1px solid var(--line-strong); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .terminal-workspace { border-color: var(--line); box-shadow: none; }
 .terminal-artwork { opacity: .28; }
 .theme-dark .terminal-artwork { opacity: .14; }
