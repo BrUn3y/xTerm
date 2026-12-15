@@ -69,6 +69,17 @@ test('static config resolves aliases, includes, negations and first-value preced
   assert.equal(cli.user, 'bob'); assert.equal(cli.port, 2200); assert.equal(cli.routing, 'direct');
 });
 
+test('Host blocks in an included file do not change the including file state', async () => {
+  const value = await readSshConfig(request(['work']), fakeConfig({
+    '/test/.ssh/config': 'Include extra.conf\nUser alice\nHost work\n Include other.conf\n HostName remote.example',
+    '/test/.ssh/extra.conf': 'Host orb\n Port 32222',
+    '/test/.ssh/other.conf': 'Host elsewhere\n User nobody',
+  }));
+  assert.equal(value.user, 'alice');
+  assert.equal(value.configuredHost, 'remote.example');
+  assert.equal(value.port, 22);
+});
+
 test('dynamic or missing configuration is honest and never executes Match/proxy commands', async () => {
   const value = await readSshConfig(request(['-p','2222','-l','alice','work']), fakeConfig({
     '/test/.ssh/config': 'Host work\n Hostname first\nMatch exec "touch /tmp/must-not-run"\n Hostname guessed',
