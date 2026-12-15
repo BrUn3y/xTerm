@@ -17,5 +17,5 @@ export function useSharedAgents(panes: Pane[], activeId: string) {
   }, [paths]);
   const roots = resolved.paths === paths ? resolved.roots : {};
   const peers = sharedProjectPanes(panes, activeId, roots);
-  return {peers, project: peers.length ? roots[peers[0].cwd] || peers[0].cwd : ''};
+  return {project: peers.length > 1 && peers.length === panes.length ? roots[peers[0].cwd] || peers[0].cwd : ''};
 }

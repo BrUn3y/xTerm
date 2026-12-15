@@ -84,7 +84,9 @@ printf '\033]777;xterm-agent;{"name":"My Harness","model":"provider/model","stat
 
 Supported statuses are `running`, `working`, `ready`, `attention`, and `stopped`. The model field is optional. Send `stopped` when the harness exits, or return to the shell prompt. Reports are scoped to the terminal that emits them; the application does not read global agent conversations or credentials.
 
-In a split tab, the sidebar card shows both panes in order and highlights the focused one. It shows the shell, working directory (hover for the full path), and session status for terminals, or the icon, model, activity, and elapsed time for agents. When both panes run agents in the same folder or Git root, **DUAL AI** adds a warm border light to highlight the shared project; separate worktrees and hidden tabs do not contribute. A scanning light appears while an agent is working. **Animate background** and system **Reduce Motion** disable moving effects, leaving a steady dual border glow.
+Split a tab into up to four panes with **⌘ D**. Two panes can be side by side or stacked using **Change split orientation**. With three panes, the first spans the top and the other two sit below; four panes form a 2×2 grid.
+
+The sidebar card lists every visible pane in order and highlights the focused one. It shows each terminal's shell, working directory (hover for the full path), and session status, or each agent's icon, model, activity, and elapsed time. A shared-project border appears when all panes run agents in the same folder or Git root; separate worktrees and hidden tabs do not contribute. A scanning light appears while an agent is working. The scan and glow intensify when three agents are working and reach their strongest level at four. **Animate background** and system **Reduce Motion** stop moving effects without removing the steady glow.
 
 The status bar counts running agent sessions across **all tabs and split panes**, including hidden tabs and different projects. It appears only while at least one agent is running, and disappears at zero. Ready or waiting harnesses count while live; plain shells, SSH transports without a reported agent, and ended sessions do not. The [Discord Rich Presence plan](docs/discord-presence-plan.md) describes a future opt-in integration using the same total; Discord publishing is not implemented yet.
 
@@ -142,7 +144,7 @@ The history fix applies to newly opened terminal sessions.
 | Action | macOS |
 | --- | --- |
 | New tab | ⌘ T |
-| Split pane / change orientation | ⌘ D |
+| Split pane (up to four) | ⌘ D |
 | Close active pane | ⌘ W |
 | Open folder | ⌘ O |
 | Search terminal | ⌘ F |

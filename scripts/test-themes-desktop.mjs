@@ -110,7 +110,7 @@ try {
   await select('Monolith');
   await page.getByRole('button', {name: 'Close preferences', exact: true}).click();
   await app.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows()[0].setSize(1480, 940));
-  await page.getByRole('button', {name: 'Split pane (⌘ D). Click again to change orientation.', exact: true}).click();
+  await page.getByRole('button', {name: 'Split pane (⌘ D)', exact: true}).click();
   const second = page.locator('.tab-panes').first().locator('.terminal-pane').nth(1);
   await second.locator('.xterm-rows').filter({hasText: 'THEME_TEST>'}).waitFor();
   await second.locator('textarea').pressSequentially(`${quote(process.execPath)} ${quote(path.join(root, 'tests/fixtures/gemini.cjs'))}`);

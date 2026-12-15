@@ -39,6 +39,7 @@
     "build:remote": "vite build --mode remote",
     "test:remote-ui": "node scripts/test-remote-ui.mjs",
     "test:google-agents-desktop": "node scripts/test-google-agents-desktop.mjs",
+    "test:split-panes-desktop": "node scripts/test-split-panes-desktop.mjs",
     "test:themes-desktop": "node scripts/test-themes-desktop.mjs",
     "test:history-desktop": "node scripts/test-history-desktop.mjs"
   },

@@ -83,6 +83,11 @@
 .theme-light .terminal-mount .xterm-rows span.xterm-adapted-bg { background-color: var(--surface-muted) !important; }
 .theme-light .terminal-mount .xterm-rows span.xterm-adapted-fg { color: var(--xterm-adapted-fg) !important; }
 .tab-panes:has(.terminal-pane:nth-child(2)) .shell-caption { height: 28px; min-height: 28px; }
+.tab-panes { display: flex; }
+.tab-panes:is(.split-3, .split-4) { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+.tab-panes.split-3 > .terminal-pane:first-child { grid-column: span 2; }
+.tab-panes.split-3 > .terminal-pane:nth-child(2), .tab-panes.split-4 > .terminal-pane:nth-child(3) { border-left: 0; }
+.tab-panes.split-3 > .terminal-pane:nth-child(n+2), .tab-panes.split-4 > .terminal-pane:nth-child(n+3) { border-top: 1px solid var(--terminal-line); }
 .sidebar { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 
 /* The harness panel consumes the space left by the session list. */
@@ -134,11 +139,13 @@
 
 .agent-frame { position: relative; width: 100%; height: 100%; min-height: 0; }
 .harness-slot:has(.agent-frame.is-split) { min-height: 220px; }
-.agent-frame.is-dual { filter: drop-shadow(0 0 3px #ffb35280) drop-shadow(0 0 9px #ff6a2633); }
-.agent-frame.is-dual .agent-card::before { border-color: #ffe6a7c9; box-shadow: inset 0 0 8px #ffe8ae40; }
+.agent-frame:is(.is-dual, .is-shared, [data-working-agents="3"], [data-working-agents="4"]) { filter: drop-shadow(0 0 var(--agent-glow-radius,3px) var(--agent-glow,#ffb35280)) drop-shadow(0 0 var(--agent-halo-radius,9px) var(--agent-halo,#ff6a2633)); }
+.agent-frame:is(.is-dual, .is-shared, [data-working-agents="3"], [data-working-agents="4"]) .agent-card::before { border-color: var(--agent-border,#ffe6a7c9); box-shadow: inset 0 0 var(--agent-glow-radius,8px) var(--agent-inset,#ffe8ae40); }
+.agent-frame[data-working-agents="3"] { --agent-glow-radius: 7px; --agent-halo-radius: 15px; --agent-glow: #ffbd65bd; --agent-halo: #ff792c70; --agent-scan-opacity: .85; --agent-scan-time: 3.2s; --agent-circuit-time: 6s; --agent-circuit-width: 2.5; }
+.agent-frame[data-working-agents="4"] { --agent-glow-radius: 11px; --agent-halo-radius: 22px; --agent-glow: #ffd48bea; --agent-halo: #ff8d40a6; --agent-border: #fff1b7; --agent-inset: #fff1b780; --agent-scan-opacity: 1; --agent-scan-time: 2.6s; --agent-circuit-time: 4s; --agent-circuit-width: 3; }
 .agent-card > :not(.agent-work-scan) { position: relative; z-index: 1; }
 .agent-work-scan { position: absolute; pointer-events: none; inset: 0; opacity: 0; background: linear-gradient(180deg,transparent 40%,#ffe7ae20 49%,#fff0c666 50%,transparent 51%); transform: translateY(-100%); }
-.agent-card.status-working .agent-work-scan { opacity: .7; animation: agent-work-sweep 4s linear infinite; }
+.agent-card.status-working .agent-work-scan { opacity: var(--agent-scan-opacity,.7); animation: agent-work-sweep var(--agent-scan-time,4s) linear infinite; }
 @keyframes agent-work-sweep { to { transform: translateY(100%); } }
 .agent-card-split { padding: 12px; gap: clamp(6px,2cqh,12px); }
 .agent-project { flex-shrink: 0; min-width: 0; }
@@ -160,8 +167,8 @@
 .agent-peer .agent-meter { height: 10px; }
 .agent-dual-signal { display: flex; gap: 3px; }
 .agent-dual-signal > i { width: 4px; height: 4px; background: #fff1b7; box-shadow: 0 0 5px #ffe6a7; }
-.agent-card > svg.agent-circuit { position: absolute; z-index: 2; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible; pointer-events: none; fill: none; stroke: #fff3be; stroke-width: 2; filter: drop-shadow(0 0 2px #fff0a9); }
-.agent-circuit path { stroke-dasharray: 20 380; animation: agent-circuit-travel 8s linear infinite; }
+.agent-card > svg.agent-circuit { position: absolute; z-index: 2; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); overflow: visible; pointer-events: none; fill: none; stroke: #fff3be; stroke-width: var(--agent-circuit-width,2); filter: drop-shadow(0 0 2px #fff0a9); }
+.agent-circuit path { stroke-dasharray: 20 380; animation: agent-circuit-travel var(--agent-circuit-time,8s) linear infinite; }
 @keyframes agent-circuit-travel { to { stroke-dashoffset: -400; } }
 .agent-frame.motion-off *, .agent-frame.motion-off *::before, .agent-frame.motion-off *::after { animation: none !important; transition: none !important; }
 .agent-frame.motion-off .agent-work-scan { display: none; }
@@ -199,6 +206,36 @@
   .sidebar:has(.is-split) .workspace-shortcut { padding-top: 6px; padding-bottom: 6px; }
   .harness-slot:has(.agent-frame.is-split) { min-height: 196px; margin-bottom: 8px; }
   .sidebar:has(.is-split) > .sidebar-footer { height: 42px; min-height: 42px; }
+}
+
+.harness-slot:has(.agent-frame.is-multi) { min-height: 258px; }
+.is-multi .agent-card-split { gap: 5px; padding: 10px; }
+.is-multi .agent-team { gap: 4px; }
+.is-multi .agent-project { display: block; }
+.is-multi .agent-project > span { display: none; }
+.is-multi .agent-project > strong { font-size: 12px; margin: 0; }
+.is-multi .agent-peer { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; align-content: center; gap: 2px 6px; padding: 3px 6px; }
+.is-multi .agent-peer-heading { grid-column: 1 / -1; }
+.is-multi .agent-peer-heading > div > span { display: block; margin-bottom: 1px; }
+.is-multi .agent-peer .agent-avatar { width: 21px; height: 21px; }
+.is-multi .agent-peer h3 { font-size: 11px; }
+.is-multi .agent-peer-detail { margin: 0; font-size: 8px; }
+.is-multi .agent-peer time { display: block; }
+.is-multi .agent-peer .agent-meter { display: none; }
+.is-multi .agent-card > footer { padding-top: 4px; }
+.agent-card > footer > .agent-power { color: inherit; font-weight: 700; letter-spacing: .6px; }
+@media (max-height:670px) {
+  .sidebar:has(.is-multi) > .brand { height: 40px; min-height: 40px; }
+  .sidebar:has(.is-multi) > .sidebar-nav { gap: 2px; padding-bottom: 3px; }
+  .sidebar:has(.is-multi) .sidebar-label { height: 16px; margin-bottom: 2px; }
+  .sidebar:has(.is-multi) .workspace-item { padding-block: 3px; }
+  .sidebar:has(.is-multi) .workspace-item small { display: none; }
+  .sidebar:has(.is-multi) .workspace-shortcut { padding-block: 4px; }
+  .sidebar:has(.is-multi) .sessions-section { min-height: 72px; padding-bottom: 4px; }
+  .sidebar:has(.is-multi) .session-list { min-height: 28px; }
+  .sidebar:has(.is-multi) .session-item { height: 28px; }
+  .sidebar:has(.is-multi) .new-session { padding-block: 4px; }
+  .sidebar:has(.is-multi) > .sidebar-footer { height: 36px; min-height: 36px; }
 }
 
 .ssh-card { display: flex; flex-direction: column; gap: 12px; width: 100%; height: 100%; min-height: 0; padding: 13px; background: var(--orange); color: #20221f; overflow: hidden; }

@@ -64,6 +64,21 @@ test('AgentCard renders local provider marks, split pane summaries, and the idle
     const unrelated = renderSplit([agents[0], {...agents[1], cwd: '/other'}], 'two');
     assert.match(unrelated, /aria-label="Bob pane 1".*aria-label="Gemini CLI pane 2"/);
     assert.doesNotMatch(unrelated, /is-dual|agent-circuit/);
+
+    const group = Array.from({length: 4}, (_, index) => ({...firstPane, id: `pane-${index}`, agent: pi}));
+    const trio = renderSplit(group.slice(0, 3), 'pane-2', firstPane.cwd);
+    assert.match(trio, /data-working-agents="3"/);
+    assert.match(trio, /aria-label="Shared AI harness activity"/);
+    assert.match(trio, /aria-current="true" aria-label="Pi pane 3"/);
+    assert.match(trio, />3 WORKING</);
+    const quartet = renderSplit(group, 'pane-3');
+    assert.match(quartet, /data-working-agents="4"/);
+    assert.match(quartet, /aria-current="true" aria-label="Pi pane 4"/);
+    assert.match(quartet, />4 WORKING</);
+    assert.match(quartet, /agent-circuit/);
+    const waiting = renderSplit(group.map(pane => ({...pane, agent: {...pi, status: 'ready'}})), 'pane-3');
+    assert.match(waiting, /data-working-agents="0"/);
+    assert.doesNotMatch(waiting, /status-working|agent-circuit|agent-power/);
   } finally {
     await server.close();
   }
