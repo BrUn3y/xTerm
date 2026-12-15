@@ -80,6 +80,7 @@ jobs:
           npm run test:opencode-desktop
           npm run test:explorer-desktop
           npm run test:google-agents-desktop
+          npm run test:split-panes-desktop
           npm run test:themes-desktop
           npm run test:history-desktop
       - name: OpenCode and Explorer on Linux
@@ -88,6 +89,7 @@ jobs:
           xvfb-run -a npm run test:opencode-desktop
           xvfb-run -a npm run test:explorer-desktop
           xvfb-run -a npm run test:google-agents-desktop
+          xvfb-run -a npm run test:split-panes-desktop
           xvfb-run -a npm run test:themes-desktop
           xvfb-run -a npm run test:history-desktop
       - name: Package without publishing

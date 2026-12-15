@@ -2,10 +2,10 @@
 
 A desktop terminal built with Electron, React, TypeScript, xterm.js, and node-pty. An industrial interface in orange, paper, and carbon.
 
-[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.9.0/xTerm-0.9.0-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
+[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.10.0/xTerm-0.10.0-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
 
-Version `0.9.0` adds selectable Original/Monolith themes in Light/Dark, angular lettering and technical motion, and persistent command history with Up/Down recall.
-See the [release notes](docs/releases/v0.9.0.md) for installation and validation.
+Version `0.10.0` adds layouts for up to four terminals per tab, a sidebar card that shows every pane, a stronger glow as more agents work, a running-agent counter, and the official Pi icon.
+See the [release notes](docs/releases/v0.10.0.md) for installation and validation.
 Downloads include macOS Apple Silicon DMG/ZIP, Linux x64 AppImage and SHA-256
 checksums. Install updates manually; the in-app updater is still in development.
 
