@@ -32,7 +32,7 @@ Object.assign(window, {agentsTest: {
 window.desktop = {
   info: async () => ({home: '/home/test', cwd: '/projects/alpha', shell: '/bin/bash',
     platform: 'linux', hostname: 'preview', username: 'test', version: 'test', shells: ['/bin/bash']}),
-  setAppearance: () => {}, onAgent: subscribe(agents), onExit: subscribe(exits),
+  setAppearance: () => {}, setDiscordPresence: () => {}, onAgent: subscribe(agents), onExit: subscribe(exits),
   onSsh: subscribe(ssh), onCommand: subscribe(commands),
   onData: unsubscribe, onCwd: unsubscribe, onControl: unsubscribe,
   onEditor: unsubscribe, onFilesChanged: unsubscribe,

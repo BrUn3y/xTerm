@@ -8,6 +8,7 @@ export const fonts = [
 export const defaultSettings: Settings = {
   font: fonts[0].value, fontSize: 13, lineHeight: 1.65, cursor: 'block',
   theme: 'light', visualTheme: 'original', background: 'blueprint', showHidden: false, scrollback: 10000, motion: true,
+  discordPresence: false,
 };
 export function loadSettings(): Settings {
   try {
@@ -24,6 +25,7 @@ export function loadSettings(): Settings {
       showHidden: typeof saved.showHidden === 'boolean' ? saved.showHidden : false,
       scrollback: [1000,10000,50000].includes(saved.scrollback) ? saved.scrollback : 10000,
       motion: typeof saved.motion === 'boolean' ? saved.motion : true,
+      discordPresence: saved.discordPresence === true,
     };
   } catch { return defaultSettings; }
 }

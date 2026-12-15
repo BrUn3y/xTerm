@@ -92,6 +92,7 @@ export default function App() {
     return () => { if (toastTimer.current) clearTimeout(toastTimer.current); };
   }, []);
   useEffect(() => { localStorage.setItem('xterm.settings', JSON.stringify(settings)); }, [settings]);
+  useEffect(() => { window.desktop?.setDiscordPresence(settings.discordPresence); }, [settings.discordPresence]);
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.visualTheme = settings.visualTheme;

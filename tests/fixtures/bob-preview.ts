@@ -7,6 +7,7 @@ window.desktop = {
     platform: 'linux', hostname: 'preview', username: 'test', version: '0.5.0-beta.1',
     shells: ['/bin/bash']}),
   setAppearance: () => {},
+  setDiscordPresence: () => {},
   onAgent: callback => {listeners.add(callback); return () => {listeners.delete(callback);};},
   onData: unsubscribe, onCwd: unsubscribe, onExit: unsubscribe,
   onCommand: unsubscribe, onFilesChanged: unsubscribe, onSsh: unsubscribe,

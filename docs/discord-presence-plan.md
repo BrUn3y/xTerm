@@ -18,23 +18,21 @@ Detection retains the existing platform support, polling interval, and custom
 report lifecycle (`stopped` or return to the shell prompt). The UI does not
 invent agent identities or scan additional operating-system processes.
 
-## Planned: Discord Rich Presence (not implemented)
+## Delivered: Discord Rich Presence
+
+Discord Rich Presence ships as an opt-in setting that shares only the xTerm
+name, logo, and elapsed time. It uses the local Discord desktop client's RPC
+connection and does not share agent information. See the [setup instructions](../README.md#discord-rich-presence).
+
+## Future proposal: optional agent counts in Discord
 
 Goal: show **xTerm** in the user's Discord activity, with the same running-agent
 total as the desktop. This is profile activity, not a bot posting to a channel.
 
-### 1. Validate the integration and register xTerm
+### 1. Reuse the existing Discord integration
 
-- Register a Discord application named xTerm and upload the approved xTerm icon.
-- Prototype local desktop IPC / `SET_ACTIVITY` against Discord's documented RPC
-  interface. Compare it with the Social SDK recommendation before choosing a
-  maintained client or small main-process adapter. Validate availability,
-  authentication/approval requirements, licensing, and packaging for a non-game
-  Electron app on macOS, Linux, and Windows. Do not assume all RPC commands have
-  the same authorization requirements or ship an unverified integration.
-- Use the public application ID in configuration, never a bot token, user token,
-  or embedded client secret. If the chosen route needs an authorization flow,
-  design and review that separately before implementation.
+- Reuse the existing local desktop IPC connection, public application ID, and
+  approved xTerm icon. Do not add a bot token, user token, or client secret.
 
 ### 2. Establish one authoritative count
 
@@ -49,7 +47,8 @@ total as the desktop. This is profile activity, not a bot posting to a channel.
 
 ### 3. Opt-in presence and privacy
 
-- Add a persisted **Discord Rich Presence** preference, disabled by default.
+- Keep the **Discord Rich Presence** preference disabled by default. Sharing
+  agent counts would require separate opt-in.
 - With sharing enabled and `N > 0`, publish xTerm activity with
   `1 agent running` / `N agents running` and the xTerm icon. Start a continuous
   activity timer on the zero-to-positive transition, not on every count change.

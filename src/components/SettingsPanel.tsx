@@ -31,6 +31,10 @@ export default function SettingsPanel({settings, info, onChange, onClose, shell,
           <div className="setting-row"><label htmlFor="scrollback">Scrollback lines</label><select id="scrollback" value={settings.scrollback} onChange={event => change('scrollback', Number(event.target.value))}><option value={1000}>1,000</option><option value={10000}>10,000</option><option value={50000}>50,000</option></select></div>
           <div className="setting-row"><label htmlFor="hidden-files">Show hidden files</label><input id="hidden-files" className="toggle" type="checkbox" checked={settings.showHidden} onChange={event => change('showHidden', event.target.checked)}/></div>
         </div>
+        {window.desktop && <div className="setting-section"><div className="setting-label">Integrations <span>05</span></div>
+          <div className="setting-row"><label htmlFor="discord-presence">Discord Rich Presence</label><input id="discord-presence" className="toggle" type="checkbox" checked={settings.discordPresence} aria-describedby="discord-presence-help" onChange={event => change('discordPresence', event.target.checked)}/></div>
+          <p className="setting-description" id="discord-presence-help">Show the xTerm name, logo, and elapsed time in Discord. Terminal content is never shared.</p>
+        </div>}
       </div>
       <footer className="settings-footer"><button className="text-button" onClick={() => onChange(defaultSettings)}><RotateCcw size={13}/> Reset defaults</button><span>xTerm / v{info?.version || '0.5.0'} <ArrowDownLeft size={13}/></span></footer>
     </section>

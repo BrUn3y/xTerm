@@ -30,7 +30,7 @@ export interface Settings {
   font: string; fontSize: number; lineHeight: number; cursor: 'block' | 'bar' | 'underline';
   theme: 'light' | 'dark'; background: 'blueprint' | 'clean' | 'contours';
   visualTheme: 'original' | 'monolith';
-  showHidden: boolean; scrollback: number; motion: boolean;
+  showHidden: boolean; scrollback: number; motion: boolean; discordPresence: boolean;
 }
 export interface TerminalHandle {
   focus(): void; clear(): void; paste(text: string): void;
@@ -49,6 +49,7 @@ export type RemoteState =
 export interface Desktop {
   info(): Promise<AppInfo>;
   setAppearance(theme: Settings['theme']): void;
+  setDiscordPresence(enabled: boolean): void;
   readClipboardText(): Promise<string>;
   droppedFilePaths(files: File[]): string[];
   reportTerminalView(id: string, lines: string[]): void;

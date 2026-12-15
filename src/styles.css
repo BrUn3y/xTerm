@@ -312,3 +312,5 @@
   font: 9px var(--mono);
 }
 .detail-save:hover { background: var(--hover); border-color: var(--orange); }
+
+.setting-description { margin: 0 0 4px; font-size: 11px; line-height: 1.5; color: var(--muted); }

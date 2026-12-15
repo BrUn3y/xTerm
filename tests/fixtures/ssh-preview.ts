@@ -24,7 +24,7 @@ Object.assign(window, {
   },
   desktop: {
     info: async () => ({home: '/home/test', cwd: '/projects/test', shell: '/bin/bash', shells: ['/bin/bash'], platform: 'linux', hostname: 'local-machine', username: 'test', version: '0.4.0'}),
-    setAppearance: () => {}, droppedFilePaths: () => [], reportTerminalView: () => {},
+    setAppearance: () => {}, setDiscordPresence: () => {}, droppedFilePaths: () => [], reportTerminalView: () => {},
     createTerminal: async (options: any) => {
       const terminal = {...options, pid: 100 + terminals.size}; terminals.set(options.id, terminal);
       setTimeout(() => emit('ssh', {id: options.id, ssh: ssh('production-alias')}), 200);
