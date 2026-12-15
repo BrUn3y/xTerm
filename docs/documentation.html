@@ -154,7 +154,7 @@
               <p><strong>Requires xTerm v0.11.0 or later.</strong> The setting is off by default and is not available in v0.10.0 or older releases.</p>
             </div>
             <p>
-              Rich Presence shows the <strong>xTerm</strong> name, logo, elapsed time, and number of working agents on your Discord profile. It does not post to channels, and you do not need to register a Discord application or enter an Application ID, bot token, or webhook.
+              Rich Presence shows the <strong>xTerm</strong> name, logo, elapsed time, and number of open agent sessions on your Discord profile. It does not post to channels, and you do not need to register a Discord application or enter an Application ID, bot token, or webhook.
             </p>
             <h3>Set it up</h3>
             <ol class="docs-steps">
@@ -173,13 +173,14 @@
             </ol>
             <h3>When the agent count appears</h3>
             <p>
-              Discord shows <strong>1 Agent</strong>, <strong>2 Agents</strong>, and so on as xTerm detects agents working across its terminal sessions. Agents that are idle or waiting for input don’t count. When none are working, the number disappears, but the xTerm activity stays visible.
+              Discord shows <strong>1 Agent</strong>, <strong>2 Agents</strong>, and so on for the agents xTerm detects across all its terminal sessions, including agents that are idle, waiting for input, or waiting for approval. When the last agent exits or its terminal closes, the number disappears, but the xTerm activity stays visible.
             </p>
+            <p>The xTerm v0.11.0 release only counts agents that are actively working.</p>
             <h3>Privacy and troubleshooting</h3>
             <ul class="docs-list">
               <li>xTerm connects directly to the local Discord desktop client. The count is the only agent information it shares. It does not send agent names, prompts, commands, terminal output, file paths, or project names.</li>
               <li>If you don’t see xTerm on your profile, check that both desktop apps are running and that activity sharing is enabled in Discord. If the toggle is missing, check your xTerm version.</li>
-              <li>If xTerm appears but the count is missing, start a task with an agent inside xTerm and give Discord a few seconds to update.</li>
+              <li>If xTerm appears but the count is missing, make sure xTerm detects an open agent session and give Discord a few seconds to update. On v0.11.0, start a task in that session to see the count.</li>
               <li>To clear the activity, turn off <strong>Discord Rich Presence</strong> in xTerm or close the xTerm window.</li>
             </ul>
           </section>
