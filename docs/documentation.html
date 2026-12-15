@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f2ed" />
+    <meta
+      name="description"
+      content="A guide to every xTerm preference, from themes and typography to shell behavior and Discord Rich Presence."
+    />
+    <title>xTerm Documentation — Preferences & Discord Rich Presence</title>
+    <link rel="canonical" href="https://brun3y.github.io/xTerm/documentation.html" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="documentation.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="xTerm home"
+          ><span class="brand-mark" aria-hidden="true">x_</span
+          ><span>xTerm<span class="brand-period">®</span></span></a
+        >
+        <span class="header-note mono">A SPACE TO CREATE</span>
+        <nav aria-label="Main navigation">
+          <a href="documentation.html" aria-current="page">Docs</a>
+          <a class="nav-detail" href="https://github.com/BrUn3y/xTerm"
+            >GitHub <span aria-hidden="true">↗</span></a
+          >
+          <a class="nav-download" href="./#download"
+            >Get xTerm <span aria-hidden="true">↓</span></a
+          >
+        </nav>
+      </header>
+    </div>
+
+    <main class="page-shell docs-page" id="main">
+      <header class="docs-hero">
+        <div>
+          <p class="docs-label mono"><span class="orange-square" aria-hidden="true"></span> USER GUIDE / 01</p>
+          <h1>Documentation<span class="orange-text">.</span></h1>
+          <p class="docs-intro">
+            Set up your terminal, find out what each preference changes, and learn how to show xTerm on your Discord profile.
+          </p>
+        </div>
+        <figure class="docs-preview">
+          <img src="assets/xterm-workspace-preferences.webp" width="1480" height="914"
+            alt="The xTerm Preferences panel with theme and typography controls" />
+          <figcaption class="mono">FIG. 01 / XTERM PREFERENCES</figcaption>
+        </figure>
+      </header>
+
+      <div class="docs-layout">
+        <nav class="docs-toc" aria-labelledby="contents-title">
+          <h2 class="docs-label mono" id="contents-title">ON THIS PAGE</h2>
+          <ol>
+            <li><a href="#getting-started">Open Preferences</a></li>
+            <li><a href="#themes">Themes</a></li>
+            <li><a href="#typography">Typography</a></li>
+            <li><a href="#appearance">Appearance</a></li>
+            <li><a href="#behavior">Behavior</a></li>
+            <li><a href="#discord">Discord Rich Presence</a></li>
+            <li><a href="#workflow">Everyday workflows</a></li>
+          </ol>
+        </nav>
+
+        <article class="docs-content" aria-label="xTerm user guide">
+          <section id="getting-started" aria-labelledby="getting-started-title">
+            <h2 id="getting-started-title">Open Preferences</h2>
+            <p>
+              In the xTerm desktop app, click <strong>Preferences</strong> at the bottom of the sidebar.
+              On macOS, press <kbd>⌘</kbd> + <kbd>,</kbd> or choose <strong>xTerm → Preferences…</strong> from the menu bar.
+              You can also search for <strong>Preferences</strong> in the command palette.
+            </p>
+            <p>
+              Changes are saved automatically on this computer. <strong>Reset defaults</strong>, at the bottom of the panel,
+              restores the preference defaults listed below. It does not change the separately saved shell choice or close your terminals.
+            </p>
+          </section>
+
+          <section id="themes" aria-labelledby="themes-title">
+            <h2 id="themes-title">Themes</h2>
+            <dl class="docs-settings">
+              <div>
+                <dt>Visual theme</dt>
+                <dd><strong>Original</strong> (default) uses paper, carbon, and orange accents. <strong>Monolith</strong> uses black, white, and graphite panels. Both style the terminal, sidebar, Explorer, and Preferences.</dd>
+              </div>
+              <div>
+                <dt>Color mode</dt>
+                <dd>Choose <strong>Light</strong> (default) or <strong>Dark</strong> independently of the visual theme. The sun/moon button next to <strong>Open folder</strong> switches modes without closing running sessions.</dd>
+              </div>
+            </dl>
+            <p class="docs-note">In older versions without a Themes section, the Light and Dark controls are under Appearance.</p>
+          </section>
+
+          <section id="typography" aria-labelledby="typography-title">
+            <h2 id="typography-title">Typography</h2>
+            <dl class="docs-settings">
+              <div>
+                <dt>Terminal font</dt>
+                <dd>Choose <strong>JetBrains Mono</strong> (default), <strong>IBM Plex Mono</strong>, <strong>Menlo</strong>, or <strong>SF Mono</strong>. The first two are bundled; the system fonts use fallbacks when unavailable.</dd>
+              </div>
+              <div>
+                <dt>Font size</dt>
+                <dd>Set terminal text to <strong>10–24 px</strong> using the minus and plus buttons. The default is <strong>13 px</strong>.</dd>
+              </div>
+              <div>
+                <dt>Line spacing</dt>
+                <dd>Choose <strong>Compact</strong>, <strong>Normal</strong>, <strong>Comfortable</strong> (default), or <strong>Spacious</strong>. Use Compact to fit more rows or Spacious to make long output easier to scan.</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section id="appearance" aria-labelledby="appearance-title">
+            <h2 id="appearance-title">Appearance</h2>
+            <dl class="docs-settings">
+              <div>
+                <dt>Background texture</dt>
+                <dd><strong>Blueprint</strong> (default) uses a technical drawing pattern. <strong>Contours</strong> uses contour lines. <strong>Clean</strong> removes the texture.</dd>
+              </div>
+              <div>
+                <dt>Animate background</dt>
+                <dd>On by default. Turn it off to stop decorative motion while keeping the selected texture. xTerm also respects your system’s Reduce Motion preference.</dd>
+              </div>
+              <div>
+                <dt>Cursor style</dt>
+                <dd>Choose <strong>Block</strong> (default), <strong>Bar</strong>, or <strong>Underline</strong> for the terminal cursor.</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section id="behavior" aria-labelledby="behavior-title">
+            <h2 id="behavior-title">Behavior</h2>
+            <dl class="docs-settings">
+              <div>
+                <dt>Shell for new sessions</dt>
+                <dd>Choose an available shell, such as zsh or Bash. xTerm starts with the system-reported default. Changing this setting affects new sessions, not shells already running.</dd>
+              </div>
+              <div>
+                <dt>Scrollback lines</dt>
+                <dd>Keep <strong>1,000</strong>, <strong>10,000</strong> (default), or <strong>50,000</strong> lines of terminal output per pane. A larger buffer keeps more output in memory; it does not change shell command history or save terminal output across restarts.</dd>
+              </div>
+              <div>
+                <dt>Show hidden files</dt>
+                <dd>Off by default. Turn it on to show dotfiles and dotfolders, such as <code>.gitignore</code> and <code>.config</code>, in the built-in Explorer. It does not change shell commands like <code>ls</code>.</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section id="discord" aria-labelledby="discord-title">
+            <h2 id="discord-title">Discord Rich Presence</h2>
+            <div class="docs-callout">
+              <p><strong>Requires xTerm v0.11.0 or later.</strong> The setting is off by default and is not available in v0.10.0 or older releases.</p>
+            </div>
+            <p>
+              Rich Presence shows the <strong>xTerm</strong> name, logo, and elapsed time on your Discord profile. It does not post to channels, and you do not need to register a Discord application or enter an Application ID, bot token, or webhook.
+            </p>
+            <h3>Set it up</h3>
+            <ol class="docs-steps">
+              <li>
+                <strong>Enable activity sharing in Discord.</strong>
+                Open the Discord desktop app on the same computer as xTerm. Go to <strong>User Settings → Activity Privacy</strong>, turn on activity sharing, and check who can see it. Discord in a browser or on a phone cannot publish this activity for xTerm.
+              </li>
+              <li>
+                <strong>Turn on Rich Presence in xTerm.</strong>
+                Go to <strong>Preferences → Integrations</strong> and enable <strong>Discord Rich Presence</strong>.
+              </li>
+              <li>
+                <strong>Check your profile.</strong>
+                Look for xTerm in your Discord profile activity. If you previously added xTerm manually under <strong>Registered Games</strong>, remove that entry to avoid seeing a generic game card instead.
+              </li>
+            </ol>
+            <h3>Privacy and troubleshooting</h3>
+            <ul class="docs-list">
+              <li>xTerm connects directly to the local Discord desktop client. It does not share terminal output, commands, prompts, file paths, project names, or agent information. The running-agent counter stays in xTerm.</li>
+              <li>If you don’t see xTerm on your profile, check that both desktop apps are running and that activity sharing is enabled in Discord. If the toggle is missing, check your xTerm version.</li>
+              <li>To clear the activity, turn off <strong>Discord Rich Presence</strong> in xTerm or close the xTerm window.</li>
+            </ul>
+          </section>
+
+          <section id="workflow" aria-labelledby="workflow-title">
+            <h2 id="workflow-title">Everyday workflows</h2>
+            <dl class="docs-settings">
+              <div>
+                <dt>Find a command</dt>
+                <dd>Open the command palette with <kbd>⌘</kbd> + <kbd>K</kbd> on macOS or <kbd>Ctrl</kbd> + <kbd>K</kbd> on Linux and Windows. Search for actions like Preferences or Enable Remote Mode.</dd>
+              </div>
+              <div>
+                <dt>Work side by side</dt>
+                <dd>Use <strong>Split pane</strong> to keep a shell and a coding agent in the same tab. Use <strong>Search terminal</strong> to find text in the active pane’s output.</dd>
+              </div>
+              <div>
+                <dt>Continue on your phone</dt>
+                <dd>Use <a href="./#remote-mode">Remote Mode</a> to pair your phone with selected terminals. Choose <strong>View only</strong> unless you need to send commands, and keep the pairing QR code and link private. Remote Mode is separate from Discord.</dd>
+              </div>
+            </dl>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <div class="page-shell">
+      <footer class="site-footer">
+        <div>
+          <a class="footer-brand" href="./">xTerm<span class="orange-text">_</span></a>
+          <span class="mono">ONE IDEA. ONE COMMAND.</span>
+        </div>
+        <div>
+          <span class="mono">OPEN SOURCE / MIT</span>
+          <a href="https://github.com/BrUn3y/xTerm/releases">Release notes <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/BrUn3y/xTerm/issues">Get help <span aria-hidden="true">↗</span></a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
