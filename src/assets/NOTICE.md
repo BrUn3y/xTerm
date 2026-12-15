@@ -53,6 +53,11 @@ Local file: src/assets/gemini-cli.png
 Source: https://geminicli.com/icon.png
 SHA-256: 351e9f5b1bf863d738cd7be4ed040a625a1419450ae7fc490143e4042b7c2438
 
+Pi mark: adapted from the official favicon at https://pi.dev/favicon.svg.
+Local file: src/assets/pi.svg. Uses the original mark in its light color for
+dark icon backgrounds. The mark identifies the Pi CLI and is excluded from
+this repository's MIT license and CC0 notices above.
+
 
 Orbitron Black (weight 900): Copyright 2018 The Orbitron Project Authors
 (https://github.com/theleagueof/orbitron), with Reserved Font Name: Orbitron.

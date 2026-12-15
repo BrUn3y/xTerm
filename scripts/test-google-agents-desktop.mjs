@@ -52,6 +52,16 @@ try {
   assert.equal(await single.locator('.agent-work-scan').evaluate(element => getComputedStyle(element).animationName), 'agent-work-sweep');
   await page.getByRole('button', {name: 'Split pane (⌘ D). Click again to change orientation.', exact: true}).click();
   await ready(panes.nth(1));
+  const split = page.getByRole('region', {name: 'Split pane activity', exact: true});
+  const terminal = index => split.getByRole('article', {name: `Terminal pane ${index}`, exact: true});
+  const antigravity = split.getByRole('article', {name: 'Antigravity pane 1', exact: true});
+  await antigravity.getByText('Gemini 4 Hydrogen', {exact: true}).waitFor();
+  await terminal(2).getByText('bash', {exact: true}).waitFor();
+  await terminal(2).getByTitle(/\/shared-project$/).getByText('shared-project', {exact: true}).waitFor();
+  assert.equal(await terminal(2).getAttribute('aria-current'), 'true');
+  await panes.first().locator('.terminal-mount').click();
+  await split.locator('.agent-peer[aria-current="true"][aria-label="Antigravity pane 1"]').waitFor();
+  await terminal(2).getByText('Running', {exact: true}).waitFor();
   await run(panes.nth(1), launch('gemini'));
   const dual = page.getByRole('region', {name: 'Dual AI harness activity', exact: true});
   await dual.getByText('Gemini 4 Hydrogen', {exact: true}).waitFor();
@@ -103,10 +113,20 @@ try {
   await stop(panes.nth(1));
   await run(panes.nth(1), `cd ${quote(path.join(home, 'unrelated'))}`);
   await run(panes.nth(1), launch('gemini'));
-  await page.getByRole('region', {name: 'Gemini CLI harness activity', exact: true}).waitFor();
+  const gemini = split.getByRole('article', {name: 'Gemini CLI pane 2', exact: true});
+  await gemini.getByText('gemini-2.5-pro', {exact: true}).waitFor();
+  await antigravity.waitFor();
   assert.equal(await page.locator('.agent-frame.is-dual').count(), 0, 'Unrelated projects have no dual glow');
+  await stop(panes.first());
+  await terminal(1).getByText('shared-project', {exact: true}).waitFor();
+  await gemini.waitFor();
+  await stop(panes.nth(1));
+  await terminal(2).getByText('unrelated', {exact: true}).waitFor();
+  await terminal(1).waitFor();
+  await panes.nth(1).getByRole('button', {name: 'Close pane', exact: true}).click();
+  await page.locator('.harness-slot > .poster').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS Google CLIs and Dual AI: native foreground discovery, local full-color icons, live models, working sweep, shared folder/Git root, per-pane states, Light/Dark layouts, motion preferences, hidden tabs and unrelated folders. Uses local TUI fixtures.');
+  console.log('PASS Google CLIs and split cards: native discovery, local icons, live models, working sweep, shared folder/Git root, light/dark layouts, motion preferences, hidden tabs, unrelated projects, both mixed pane orders, and two shells. Uses local TUI fixtures.');
 } catch (error) {
   console.error('Card geometry:', await application?.firstWindow().then(page => page.evaluate(() =>
     [...document.querySelectorAll('.sidebar > *, .agent-card, .agent-peer, .agent-team')].map(element => ({

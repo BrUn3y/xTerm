@@ -84,9 +84,9 @@ printf '\033]777;xterm-agent;{"name":"My Harness","model":"provider/model","stat
 
 Supported statuses are `running`, `working`, `ready`, `attention`, and `stopped`. The model field is optional. Send `stopped` when the harness exits, or return to the shell prompt. Reports are scoped to the terminal that emits them; the application does not read global agent conversations or credentials.
 
-When two agents are visible in split panes in the same folder or Git root, **DUAL AI** shows both agents with independent icons, models and activity. Its warm border light highlights the shared project; separate worktrees and hidden tabs do not contribute. A scanning light appears while an agent is working. **Animate background** and system **Reduce Motion** disable moving effects, leaving a steady dual border glow.
+In a split tab, the sidebar card shows both panes in order and highlights the focused one. It shows the shell, working directory (hover for the full path), and session status for terminals, or the icon, model, activity, and elapsed time for agents. When both panes run agents in the same folder or Git root, **DUAL AI** adds a warm border light to highlight the shared project; separate worktrees and hidden tabs do not contribute. A scanning light appears while an agent is working. **Animate background** and system **Reduce Motion** disable moving effects, leaving a steady dual border glow.
 
-Antigravity and Gemini CLI use artwork downloaded from their official Google websites, bundled locally with source notices in `src/assets/NOTICE.md`. Their visible footer models update live, including in narrow panes with wrapped lines.
+Antigravity, Gemini CLI, and Pi use official marks bundled locally with source notices in `src/assets/NOTICE.md`. For Antigravity and Gemini CLI, visible footer models update live, including in narrow panes with wrapped lines.
 
 ## Remote Mode (beta)
 

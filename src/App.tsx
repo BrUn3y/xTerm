@@ -59,7 +59,7 @@ export default function App() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeTab = tabs.find(tab => tab.id === activeTabId);
   const activePane = activeTab?.panes.find(pane => pane.id === activeTab.activePane) || activeTab?.panes[0];
-  const {peers, project} = useSharedAgents(activeTab?.panes || [], activePane?.id || '');
+  const {project} = useSharedAgents(activeTab?.panes || [], activePane?.id || '');
   const cwd = activePane?.cwd || info?.cwd || '';
   const home = info?.home || '';
   const status = activePane?.status;
@@ -255,7 +255,8 @@ export default function App() {
         <div className="harness-slot" ref={remoteSlot} tabIndex={-1}>
           {remoteOpen || remoteState.status !== 'disabled'
             ? <RemoteModeCard state={remoteState} panes={tabs.flatMap(tab => tab.panes)} selected={activePane} motion={settings.motion} onClose={() => setRemoteOpen(false)}/>
-            : activePane?.ssh ? <SshCard ssh={activePane.ssh} agent={activePane.agent || null}/> : <AgentCard agent={activePane?.agent || null} peers={peers} project={project} motion={settings.motion} activeId={activePane?.id}/>}
+            : activePane?.ssh && activeTab?.panes.length === 1 ? <SshCard ssh={activePane.ssh} agent={activePane.agent || null}/>
+              : <AgentCard agent={activePane?.agent || null} panes={activeTab?.panes} project={project} motion={settings.motion} activeId={activePane?.id}/>}
         </div>
         <div className="sidebar-footer"><button onClick={() => showOverlay('settings')}><Settings2 size={16}/><span>Preferences</span><kbd>⌘ ,</kbd></button><button className="help-button" title="Keyboard shortcuts" onClick={() => showOverlay('help')}><CircleHelp size={16}/></button></div>
       </aside>
