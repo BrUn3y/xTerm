@@ -32,14 +32,17 @@ function activityFrame(activity, nonce = randomUUID()) {
 }
 
 class DiscordPresence {
-  #socket;
+  #connection;
   #retry;
+  #update;
   #startedAt = null;
-  #activitySent = false;
+  #workingAgents = 0;
+  #lastPublish = -Infinity;
 
-  constructor({paths = discordPaths(), retryDelay = 15000} = {}) {
+  constructor({paths = discordPaths(), retryDelay = 15000, minUpdateInterval = 5000} = {}) {
     this.paths = paths;
     this.retryDelay = retryDelay;
+    this.minUpdateInterval = minUpdateInterval;
   }
 
   setEnabled(enabled) {
@@ -51,15 +54,44 @@ class DiscordPresence {
     }
     this.#startedAt = null;
     clearTimeout(this.#retry);
-    const socket = this.#socket;
-    this.#socket = undefined;
-    if (socket && this.#activitySent && socket.writable) {
+    clearTimeout(this.#update);
+    const connection = this.#connection;
+    this.#connection = undefined;
+    const socket = connection?.socket;
+    if (connection?.sentCount !== undefined && socket.writable) {
       socket.setTimeout(1000);
       socket.end(activityFrame(null));
     } else {
       socket?.destroy();
     }
-    this.#activitySent = false;
+  }
+
+  setWorkingAgents(count) {
+    if (count === this.#workingAgents) return;
+    this.#workingAgents = count;
+    this.#flush();
+  }
+
+  #flush() {
+    clearTimeout(this.#update);
+    const connection = this.#connection;
+    if (!connection?.ready || connection.pending || connection.sentCount === this.#workingAgents) return;
+    const wait = this.#lastPublish + this.minUpdateInterval - performance.now();
+    if (wait > 0) {
+      this.#update = setTimeout(() => this.#flush(), Math.ceil(wait)).unref();
+      return;
+    }
+    const count = this.#workingAgents;
+    this.#lastPublish = performance.now();
+    connection.sentCount = count;
+    connection.pending = randomUUID();
+    connection.socket.setTimeout(5000);
+    connection.socket.write(activityFrame({
+      type: 0,
+      timestamps: {start: this.#startedAt},
+      assets: {large_image: 'xterm_logo', large_text: 'xTerm'},
+      ...(count > 0 ? {details: `${count} ${count === 1 ? 'Agent' : 'Agents'}`} : {}),
+    }, connection.pending));
   }
 
   #connect(index) {
@@ -68,23 +100,23 @@ class DiscordPresence {
       return;
     }
     const socket = createConnection(this.paths[index]);
-    this.#socket = socket;
+    const connection = {socket, ready: false, sentCount: undefined, pending: null};
+    this.#connection = connection;
     let buffer = Buffer.alloc(0);
     let published = false;
-    const nonce = randomUUID();
     socket.setTimeout(5000, () => socket.destroy());
     socket.on('error', () => socket.destroy());
     socket.once('connect', () => {
       socket.write(frame(HANDSHAKE, {v: 1, client_id: APPLICATION_ID}));
     });
     socket.once('close', () => {
-      if (this.#socket !== socket) return;
-      this.#socket = undefined;
-      this.#activitySent = false;
+      if (this.#connection !== connection) return;
+      this.#connection = undefined;
+      clearTimeout(this.#update);
       this.#connect(published ? this.paths.length : index + 1);
     });
     socket.on('data', chunk => {
-      if (this.#socket !== socket) return;
+      if (this.#connection !== connection) return;
       buffer = Buffer.concat([buffer, chunk]);
       while (buffer.length >= HEADER_SIZE) {
         const opcode = buffer.readUInt32LE(0);
@@ -97,19 +129,18 @@ class DiscordPresence {
         if (opcode !== FRAME) continue;
         let message;
         try { message = JSON.parse(body.toString()); } catch { socket.destroy(); return; }
-        if (message?.cmd === 'DISPATCH' && message.evt === 'READY' && !this.#activitySent) {
-          this.#activitySent = true;
-          socket.write(activityFrame({
-            type: 0,
-            timestamps: {start: this.#startedAt},
-            assets: {large_image: 'xterm_logo', large_text: 'xTerm'},
-          }, nonce));
-        } else if (message?.nonce === nonce && message.evt === 'ERROR') {
-          socket.destroy();
-          return;
-        } else if (message?.nonce === nonce && message.cmd === 'SET_ACTIVITY') {
-          published = true;
+        if (message?.cmd === 'DISPATCH' && message.evt === 'READY' && !connection.ready) {
+          connection.ready = true;
           socket.setTimeout(0);
+          this.#flush();
+        } else if (connection.pending && message?.nonce === connection.pending) {
+          if (message.evt === 'ERROR') { socket.destroy(); return; }
+          if (message.cmd === 'SET_ACTIVITY') {
+            published = true;
+            connection.pending = null;
+            socket.setTimeout(0);
+            this.#flush();
+          }
         }
       }
     });

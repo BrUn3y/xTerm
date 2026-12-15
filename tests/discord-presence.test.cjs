@@ -27,10 +27,10 @@ async function* packets(socket) {
   }
 }
 
-test('only publishes xTerm’s name, logo, and timer, and clears the activity on opt-out', {timeout: 3000}, async context => {
+test('publishes only the xTerm identity, timer, and latest working-agent count, then clears on opt-out', {timeout: 5000}, async context => {
   const directory = mkdtempSync(path.join(process.platform === 'darwin' ? '/tmp' : tmpdir(), 'xt-rpc-'));
   const endpoint = process.platform === 'win32' ? `\\\\?\\pipe\\${path.basename(directory)}` : path.join(directory, 'discord-ipc-0');
-  const presence = new DiscordPresence({paths: [endpoint], retryDelay: 25});
+  const presence = new DiscordPresence({paths: [endpoint], retryDelay: 25, minUpdateInterval: 25});
   const server = createServer();
   const connections = new Set();
   server.on('connection', socket => {
@@ -69,6 +69,19 @@ test('only publishes xTerm’s name, logo, and timer, and clears the activity on
   assert.deepEqual((await stream.next()).value, {opcode: 4, payload: {ping: true}});
   socket.write(packet(1, {cmd: 'SET_ACTIVITY', nonce: payload.nonce}));
 
+  async function expectActivity(count, details) {
+    presence.setWorkingAgents(count);
+    const update = (await stream.next()).value;
+    assert.equal(update.payload.cmd, 'SET_ACTIVITY');
+    assert.deepEqual(update.payload.args.activity, {...payload.args.activity, ...(details ? {details} : {})});
+    socket.write(packet(1, {cmd: 'SET_ACTIVITY', nonce: update.payload.nonce}));
+  }
+  await expectActivity(1, '1 Agent');
+  presence.setWorkingAgents(2);
+  await expectActivity(3, '3 Agents');
+  await expectActivity(2, '2 Agents');
+  await expectActivity(0);
+  presence.setWorkingAgents(1);
   presence.setEnabled(false);
   const cleared = (await stream.next()).value;
   assert.equal(cleared.opcode, 1);

@@ -33,7 +33,7 @@ export default function SettingsPanel({settings, info, onChange, onClose, shell,
         </div>
         {window.desktop && <div className="setting-section"><div className="setting-label">Integrations <span>05</span></div>
           <div className="setting-row"><label htmlFor="discord-presence">Discord Rich Presence</label><input id="discord-presence" className="toggle" type="checkbox" checked={settings.discordPresence} aria-describedby="discord-presence-help" onChange={event => change('discordPresence', event.target.checked)}/></div>
-          <p className="setting-description" id="discord-presence-help">Show the xTerm name, logo, and elapsed time in Discord. Terminal content is never shared.</p>
+          <p className="setting-description" id="discord-presence-help">Show the xTerm logo, elapsed time, and number of working agents in Discord. No agent names or terminal content are shared.</p>
         </div>}
       </div>
       <footer className="settings-footer"><button className="text-button" onClick={() => onChange(defaultSettings)}><RotateCcw size={13}/> Reset defaults</button><span>xTerm / v{info?.version || '0.5.0'} <ArrowDownLeft size={13}/></span></footer>

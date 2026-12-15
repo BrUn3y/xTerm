@@ -16,6 +16,9 @@ const send = (channel, payload) => { if (window && !window.isDestroyed()) window
 const sessions = createSessionManager({
   send, defaultCwd: () => app.isPackaged ? os.homedir() : process.cwd(), version: () => app.getVersion(),
 });
+const syncDiscordAgents = () => discordPresence.setWorkingAgents(sessions.workingAgentCount());
+sessions.events.on('metadata', syncDiscordAgents);
+sessions.events.on('removed', syncDiscordAgents);
 
 const remote = new RemoteMode({
   sessions, notify: state => send('remote:state', state),
