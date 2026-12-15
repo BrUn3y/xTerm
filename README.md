@@ -2,10 +2,10 @@
 
 A desktop terminal built with Electron, React, TypeScript, xterm.js, and node-pty. An industrial interface in orange, paper, and carbon.
 
-[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.10.0/xTerm-0.10.0-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
+[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.11.0/xTerm-0.11.0-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
 
-Version `0.10.0` adds layouts for up to four terminals per tab, a sidebar card that shows every pane, a stronger glow as more agents work, a running-agent counter, and the official Pi icon.
-See the [release notes](docs/releases/v0.10.0.md) for installation and validation.
+Version `0.11.0` adds opt-in Discord Rich Presence with the xTerm logo, elapsed time, and number of working agents, while keeping the workspace features from `0.10.0`.
+See the [release notes](docs/releases/v0.11.0.md) for installation and validation.
 Downloads include macOS Apple Silicon DMG/ZIP, Linux x64 AppImage and SHA-256
 checksums. Install updates manually; the in-app updater is still in development.
 
@@ -88,9 +88,15 @@ Split a tab into up to four panes with **⌘ D**. Two panes can be side by side 
 
 The sidebar card lists every visible pane in order and highlights the focused one. It shows each terminal's shell, working directory (hover for the full path), and session status, or each agent's icon, model, activity, and elapsed time. A shared-project border appears when all panes run agents in the same folder or Git root; separate worktrees and hidden tabs do not contribute. A scanning light appears while an agent is working. The scan and glow intensify when three agents are working and reach their strongest level at four. **Animate background** and system **Reduce Motion** stop moving effects without removing the steady glow.
 
-The status bar counts running agent sessions across **all tabs and split panes**, including hidden tabs and different projects. It appears only while at least one agent is running, and disappears at zero. Ready or waiting harnesses count while live; plain shells, SSH transports without a reported agent, and ended sessions do not. The [Discord Rich Presence plan](docs/discord-presence-plan.md) describes a future opt-in integration using the same total; Discord publishing is not implemented yet.
+The status bar counts running agent sessions across **all tabs and split panes**, including hidden tabs and different projects. It appears only while at least one agent is running, and disappears at zero. Ready or waiting harnesses count while live; plain shells, SSH transports without a reported agent, and ended sessions do not. This broader running total stays local; the optional Discord integration counts only actively working agents.
 
 Antigravity, Gemini CLI, and Pi use official marks bundled locally with source notices in `src/assets/NOTICE.md`. For Antigravity and Gemini CLI, visible footer models update live, including in narrow panes with wrapped lines.
+
+## Discord Rich Presence
+
+Open **Preferences → Integrations** and turn on **Discord Rich Presence** to show the xTerm name, logo, and elapsed time. The same card shows `1 Agent`, `2 Agents`, and so on when agents are actively working in any tab or split pane. Ready or waiting agents do not count, and the count is hidden at zero. The Discord desktop app must be running with activity sharing enabled. If you previously added xTerm under **Registered Games**, remove that entry to avoid the generic game card.
+
+This setting is off by default. xTerm connects to the local Discord desktop client and does not share commands, output, working directories, project names, or individual agent information. Turning off the setting or closing the xTerm window clears its Rich Presence.
 
 ## Remote Mode (beta)
 

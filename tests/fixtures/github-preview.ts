@@ -30,7 +30,7 @@ Object.assign(window, {
     external: () => external,
   },
   desktop: {
-    info: async () => info, setAppearance: () => {}, droppedFilePaths: () => [], reportTerminalView: () => {},
+    info: async () => info, setAppearance: () => {}, setDiscordPresence: () => {}, droppedFilePaths: () => [], reportTerminalView: () => {},
     createTerminal: async (options: any) => {const terminal = {...options, pid: 100 + terminals.size}; terminals.set(options.id, terminal); return terminal;},
     write: () => {}, resize: () => {}, closeTerminal: async (id: string) => {terminals.delete(id);},
     navigate: async (id: string, cwd: string) => {terminals.get(id)!.cwd = cwd; emit('cwd', {id, cwd});},

@@ -8,12 +8,17 @@ const {RemoteMode} = require('./remote.cjs');
 const {toDataURL} = require('qrcode');
 const {listDirectory, fileDetails, resolveLink} = require('./files.cjs');
 const {gitInfo} = require('./git.cjs');
+const {DiscordPresence} = require('./discord-presence.cjs');
 let window;
 let agentPoll;
+const discordPresence = new DiscordPresence();
 const send = (channel, payload) => { if (window && !window.isDestroyed()) window.webContents.send(channel, payload); };
 const sessions = createSessionManager({
   send, defaultCwd: () => app.isPackaged ? os.homedir() : process.cwd(), version: () => app.getVersion(),
 });
+const syncDiscordAgents = () => discordPresence.setWorkingAgents(sessions.workingAgentCount());
+sessions.events.on('metadata', syncDiscordAgents);
+sessions.events.on('removed', syncDiscordAgents);
 
 const remote = new RemoteMode({
   sessions, notify: state => send('remote:state', state),
@@ -22,6 +27,7 @@ const remote = new RemoteMode({
 });
 
 function closeWorkspace() {
+  discordPresence.setEnabled(false);
   remote.stop();
   sessions.destroyAll();
 }
@@ -59,6 +65,10 @@ ipcMain.on('app:appearance', (_event, theme) => {
   if (theme !== 'light' && theme !== 'dark') return;
   nativeTheme.themeSource = theme;
   if (window && !window.isDestroyed()) window.setBackgroundColor(theme === 'dark' ? '#20221f' : '#f3f2ed');
+});
+ipcMain.on('app:discord-presence', (event, enabled) => {
+  if (typeof enabled !== 'boolean' || !window || event.senderFrame !== window.webContents.mainFrame) return;
+  discordPresence.setEnabled(enabled);
 });
 ipcMain.handle('clipboard:read-text', () => clipboard.readText());
 ipcMain.handle('terminal:create', (_event, options) => sessions.create(options));

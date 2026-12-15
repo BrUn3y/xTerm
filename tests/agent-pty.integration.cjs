@@ -15,11 +15,12 @@ test('session manager publishes foreground harness metadata through a real PTY',
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'xterm-agent-pty-')));
   const originalZdotdir = process.env.ZDOTDIR;
   process.env.ZDOTDIR = home;
-  let agent, exitCode;
+  let agent, secondAgent, exitCode;
   const sessions = createSessionManager({
     defaultCwd: () => home,
     version: () => 'test',
     send(channel, event) {
+      if (event.id === 'second' && channel === 'terminal:agent') secondAgent = event.agent;
       if (event.id !== 'foreground') return;
       if (channel === 'terminal:agent') agent = event.agent;
       if (channel === 'terminal:exit') exitCode = event.exitCode;
@@ -37,7 +38,7 @@ test('session manager publishes foreground harness metadata through a real PTY',
   fs.writeFileSync(fixture, `
 process.stdout.write('\\x1b[33mGPT-6.1-Sol\\x1b[0m high · ~\\nWaiting for input\\n');
 process.stdin.resume();
-process.stdin.on('data', () => { process.stdout.write('Task completed\\n'); });
+process.stdin.on('data', input => { if (input.toString().includes('done')) process.stdout.write('Task completed\\n'); });
 setInterval(() => {}, 1000);
 `);
   const {id} = await sessions.create({id: 'foreground', shell: '/bin/zsh'});
@@ -49,10 +50,25 @@ setInterval(() => {}, 1000);
   }, 'Live harness model and ready status were not published');
   assert.equal(agent.provider, 'codex');
   assert.equal(agent.modelSource, 'reported');
+  const {id: secondId} = await sessions.create({id: 'second', shell: '/bin/zsh'});
+  await until(() => sessions.get(secondId)?.atPrompt, 'Second shell did not become ready');
+  sessions.write(secondId, `node ${quote(fixture)}\r`);
+  await until(async () => {
+    await sessions.refreshAgents();
+    return secondAgent?.status === 'ready';
+  }, 'Second harness did not report ready');
+  assert.equal(sessions.workingAgentCount(), 0);
 
   sessions.write(id, 'work\r');
   assert.equal(agent.status, 'working');
+  assert.equal(sessions.workingAgentCount(), 1);
+  sessions.write(secondId, 'work\r');
+  assert.equal(sessions.workingAgentCount(), 2);
+  sessions.destroySession(secondId);
+  assert.equal(sessions.workingAgentCount(), 1);
+  sessions.write(id, 'done\r');
   await until(() => agent?.status === 'ready', 'Harness completion was not reported');
+  assert.equal(sessions.workingAgentCount(), 0);
   sessions.write(id, '\x03');
   await until(() => agent === null, 'Agent card was not cleared after returning to the shell');
   sessions.write(id, 'exit 0\r');
