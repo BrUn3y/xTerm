@@ -50,7 +50,7 @@ try {
   await panes.first().locator('textarea').press('w');
   await single.getByText('Working', {exact: true}).waitFor();
   assert.equal(await single.locator('.agent-work-scan').evaluate(element => getComputedStyle(element).animationName), 'agent-work-sweep');
-  await page.getByRole('button', {name: 'Split pane (⌘ D). Click again to change orientation.', exact: true}).click();
+  await page.getByRole('button', {name: 'Split pane (⌘ D)', exact: true}).click();
   await ready(panes.nth(1));
   const split = page.getByRole('region', {name: 'Split pane activity', exact: true});
   const terminal = index => split.getByRole('article', {name: `Terminal pane ${index}`, exact: true});

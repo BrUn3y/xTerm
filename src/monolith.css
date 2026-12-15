@@ -147,8 +147,9 @@
 .visual-monolith .agent-card > footer { border-color: var(--mono-panel-line); }
 .visual-monolith .agent-meter > i { background: var(--mono-panel-muted); }
 .visual-monolith .agent-meter.is-working > i { background: var(--mono-panel-ink); }
-.visual-monolith .agent-frame.is-dual { filter: drop-shadow(0 0 4px var(--mono-glow)) drop-shadow(0 0 10px var(--mono-glow)); }
-.visual-monolith .agent-frame.is-dual .agent-card::before { border-color: var(--mono-panel-muted); box-shadow: inset 0 0 8px var(--mono-glow); }
+.visual-monolith .agent-frame { --agent-glow: var(--mono-glow); --agent-halo: var(--mono-glow); --agent-border: var(--mono-panel-muted); --agent-inset: var(--mono-glow); }
+.visual-monolith .agent-frame:is([data-working-agents="3"], [data-working-agents="4"]) { --agent-glow: color-mix(in srgb,var(--ink) 45%,transparent); --agent-border: var(--mono-panel-ink); }
+.visual-monolith .agent-frame[data-working-agents="4"] { --agent-glow: color-mix(in srgb,var(--ink) 70%,transparent); --agent-inset: var(--mono-panel-muted); }
 .visual-monolith .agent-card > svg.agent-circuit { stroke: var(--mono-panel-ink); filter: drop-shadow(0 0 3px var(--mono-panel-ink)); }
 .visual-monolith .agent-dual-signal > i { box-shadow: 0 0 5px var(--mono-panel-muted); }
 .visual-monolith .agent-work-scan { background: linear-gradient(180deg,transparent 40%,var(--mono-panel-line) 49%,var(--mono-panel-muted) 50%,transparent 51%); }

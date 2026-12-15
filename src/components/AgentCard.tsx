@@ -71,18 +71,23 @@ export default function AgentCard({agent, panes = [], project = '', activeId, mo
   }, [tracksElapsed]);
   const motionClass = motion ? '' : ' motion-off';
   if (split) {
-    const dual = Boolean(project) && summaries.every(summary => summary.agent);
-    const working = summaries.some(summary => summary.agent?.status === 'working');
-    return <div className={`agent-frame is-split${dual ? ' is-dual' : ''}${motionClass}`}>
-      <section className={`agent-card agent-card-split${working ? ' status-working' : ''}`} aria-label={dual ? 'Dual AI harness activity' : 'Split pane activity'}>
+    const shared = Boolean(project) && summaries.every(summary => summary.agent);
+    const multi = panes.length > 2;
+    const working = summaries.filter(summary => summary.agent?.status === 'working').length;
+    const highLoad = working >= 3;
+    const frameMode = shared ? (multi ? ' is-shared' : ' is-dual') : '';
+    const cardLabel = shared ? (multi ? 'Shared AI harness activity' : 'Dual AI harness activity') : 'Split pane activity';
+    return <div className={`agent-frame is-split${multi ? ' is-multi' : ''}${frameMode}${motionClass}`} data-working-agents={working}>
+      <section className={`agent-card agent-card-split${working ? ' status-working' : ''}`} aria-label={cardLabel}>
         <div className="agent-work-scan" aria-hidden="true"/>
-        <header className="agent-card-top"><span><i/> {dual ? 'DUAL AI' : 'SPLIT VIEW'}</span>{dual ? <Link2 size={14}/> : <PanelsTopLeft size={14}/>}</header>
-        {dual && <div className="agent-project" title={project}><span>SHARED PROJECT</span><strong>{basename(project)}</strong></div>}
+        <header className="agent-card-top"><span><i/> {shared ? (multi ? `${panes.length} AI HARNESSES` : 'DUAL AI') : 'SPLIT VIEW'}</span>{shared ? <Link2 size={14}/> : <PanelsTopLeft size={14}/>}</header>
+        {shared && <div className="agent-project" title={project}><span>SHARED PROJECT</span><strong>{basename(project)}</strong></div>}
         <div className="agent-team">{summaries.map(({pane, agent}, index) => <PaneSummary key={pane.id} pane={pane} agent={agent} index={index} focused={pane.id === activeId} now={now}/>)}</div>
-        {dual ? <>
-          <footer><span><Link2 size={10}/>2 AGENTS / ONE PROJECT</span><span className="agent-dual-signal" aria-hidden="true"><i/><i/></span></footer>
-          <svg className="agent-circuit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1H91L99 9V99H1Z" pathLength="400" vectorEffect="non-scaling-stroke"/></svg>
-        </> : <footer><span><PanelsTopLeft size={10}/>{panes.length} PANES</span></footer>}
+        <footer>
+          {shared ? <span><Link2 size={10}/>{panes.length} AGENTS / ONE PROJECT</span> : <span><PanelsTopLeft size={10}/>{panes.length} PANES</span>}
+          {highLoad ? <span className="agent-power">{working} WORKING</span> : shared && <span className="agent-dual-signal" aria-hidden="true">{summaries.map(({pane}) => <i key={pane.id}/>)}</span>}
+        </footer>
+        {(shared || highLoad) && <svg className="agent-circuit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1H91L99 9V99H1Z" pathLength="400" vectorEffect="non-scaling-stroke"/></svg>}
       </section>
     </div>;
   }

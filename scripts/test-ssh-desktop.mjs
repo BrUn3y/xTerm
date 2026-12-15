@@ -71,11 +71,16 @@ try {
     if (theme === 'dark') await page.getByRole('button', {name: 'Switch to dark mode', exact: true}).click();
     await page.screenshot({path: path.join(output, `${theme}.png`)});
   }
-  await page.getByRole('button', {name: 'Split pane (⌘ D). Click again to change orientation.', exact: true}).click();
+  await page.getByRole('button', {name: 'Split pane (⌘ D)', exact: true}).click();
   await page.locator('.terminal-pane').nth(1).locator('textarea.xterm-helper-textarea').waitFor();
   await page.waitForTimeout(200);
   await card.waitFor({state: 'detached'});
+  const split = page.getByRole('region', {name: 'Split pane activity', exact: true});
+  await split.getByRole('article', {name: 'SSH pane 1', exact: true}).getByText('controlled-alias', {exact: true}).waitFor();
+  await split.getByRole('article', {name: 'Terminal pane 2', exact: true}).waitFor();
   await page.locator('.terminal-pane').first().click();
+  await split.locator('[aria-label="SSH pane 1"][aria-current="true"]').waitFor();
+  await page.locator('.terminal-pane').nth(1).getByRole('button', {name: 'Close pane', exact: true}).click();
   await card.getByRole('heading', {name: 'controlled-alias', exact: true}).waitFor();
   await card.getByText('Remote Harness', {exact: true}).waitFor();
   await page.locator('textarea.xterm-helper-textarea').first().focus();

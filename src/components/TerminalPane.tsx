@@ -179,7 +179,7 @@ export default function TerminalPane(props: Props) {
       <span>Remote device has keyboard control</span>
       <button type="button" onClick={() => void window.desktop?.remote.takeControl(pane.id).then(() => termRef.current?.focus())}>Take back control</button>
     </div>}
-    <div className="terminal-mount" ref={container} aria-label={`Terminal ${basename(pane.cwd)}`} />
+    <div className="terminal-mount" ref={container} aria-label={`Terminal ${basename(pane.cwd)}`} onFocus={() => props.onFocus(pane.id)}/>
     {dragging && <div className="terminal-drop-hint"><ArrowDownToLine size={21}/><strong>Drop to insert path</strong><span>Files stay where they are. Press Enter to run.</span></div>}
     {dropError && <div className="terminal-drop-error" role="status"><span>{dropError}</span><button title="Dismiss drop message" onClick={() => setDropError('')}><X size={13}/></button></div>}
     {!window.desktop && <div className="browser-message"><ArrowUpRight size={22}/><strong>Your terminal belongs on the desktop.</strong><p>Start xTerm with <code>npm run dev</code> to connect your real shell.</p></div>}
