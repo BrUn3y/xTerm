@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Activity, ArrowUpRight, Bot, ChevronRight, Cpu, Link2 } from 'lucide-react';
+import { Activity, ArrowUpRight, Bot, ChevronRight, Cpu, Folder, Link2, PanelsTopLeft, Server, SquareTerminal } from 'lucide-react';
 import openaiLogo from '../assets/openai.svg';
 import claudeLogo from '../assets/claude.svg';
 import opencodeLogo from '../assets/opencode.svg';
 import bobArtwork from '../assets/bob-standing-BECrMjXJ.webp';
 import antigravityLogo from '../assets/antigravity.svg';
 import geminiLogo from '../assets/gemini-cli.png';
-import type { AgentInfo } from '../types';
+import piLogo from '../assets/pi.svg';
+import { basename } from '../settings';
+import type { AgentInfo, Pane, PaneStatus } from '../types';
 import {MonolithPulse} from './MonolithArtwork';
 
 export const agentStatusLabels = {working: 'Working', ready: 'Ready for input', attention: 'Needs attention', running: 'Running'};
@@ -17,6 +19,7 @@ export function AgentLogo({agent}: {agent: AgentInfo}) {
   if (agent.provider === 'bob') return <img className="bob-artwork" src={bobArtwork} alt="IBM Bob"/>;
   if (agent.provider === 'antigravity') return <img src={antigravityLogo} alt="Google Antigravity"/>;
   if (agent.provider === 'gemini') return <img src={geminiLogo} alt="Gemini CLI"/>;
+  if (agent.provider === 'pi') return <img src={piLogo} alt="Pi"/>;
   return <Bot size={28}/>;
 }
 function elapsed(now: number, startedAt: number) {
@@ -26,40 +29,71 @@ function elapsed(now: number, startedAt: number) {
 function AgentStatus({agent}: {agent: AgentInfo}) {
   return <div className="agent-status-row"><span className={`agent-status is-${agent.status}`} role="status"><i/>{agentStatusLabels[agent.status]}</span><span className={`agent-meter ${agent.status === 'working' ? 'is-working' : ''}`} aria-hidden="true">{Array.from({length:9}, (_,index) => <i key={index} style={{animationDelay:`${index * 85}ms`}}/>)}</span></div>;
 }
+const paneStatusLabels: Record<PaneStatus, string> = {connecting: 'Connecting', running: 'Running', exited: 'Exited', error: 'Error'};
+
+function PaneSummary({pane, agent, index, focused, now}: {pane: Pane; agent: AgentInfo | null; index: number; focused: boolean; now: number}) {
+  const ssh = pane.status === 'running' ? pane.ssh : null;
+  const kind = ssh ? 'SSH' : 'Terminal';
+  const name = agent?.name || ssh?.target || (pane.shell ? basename(pane.shell) : kind);
+  const model = agent?.model || 'Not reported';
+  const status = ssh ? (ssh.status === 'connecting' ? 'Connecting' : 'Unknown') : paneStatusLabels[pane.status];
+  return <article className={`agent-peer ${focused ? 'is-focused' : ''}`} aria-current={focused || undefined} aria-label={`${agent?.name || kind} pane ${index + 1}`}>
+    <div className="agent-peer-heading">
+      <div className={`agent-avatar${agent ? ` provider-${agent.provider}` : ''}`}>{agent ? <AgentLogo agent={agent}/> : ssh ? <Server/> : <SquareTerminal/>}</div>
+      <div><span>PANE {String(index + 1).padStart(2,'0')}{!agent && ` / ${kind.toUpperCase()}`}</span><h3 title={agent || ssh ? name : pane.shell}>{name}</h3></div>
+      {agent && <time>{elapsed(now, agent.startedAt)}</time>}
+    </div>
+    {agent ? <>
+      <div className="agent-peer-detail" title={model}><Cpu size={10}/><span>{model}</span></div>
+      <AgentStatus agent={agent}/>
+    </> : <>
+      <div className="agent-peer-detail" title={pane.cwd}><Folder size={10}/><span>{pane.cwd ? basename(pane.cwd) : 'Not reported'}</span></div>
+      <div className="agent-status-row"><span className="agent-status" role="status" title={ssh?.statusDetail}><i/>{status}</span></div>
+    </>}
+  </article>;
+}
+
 interface Props {
   agent: AgentInfo | null;
-  peers?: {id: string; agent: AgentInfo}[];
+  panes?: Pane[];
   project?: string; activeId?: string; motion?: boolean;
 }
-export default function AgentCard({agent, peers = [], project = '', activeId, motion = true}: Props) {
+export default function AgentCard({agent, panes = [], project = '', activeId, motion = true}: Props) {
+  const split = panes.length > 1;
+  const summaries = split ? panes.map(pane => ({pane, agent: pane.status === 'running' && !pane.ssh ? pane.agent || null : null})) : [];
+  const tracksElapsed = split ? summaries.some(summary => summary.agent) : Boolean(agent);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    if (!agent) return;
+    if (!tracksElapsed) return;
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [agent?.startedAt]);
+  }, [tracksElapsed]);
+  const motionClass = motion ? '' : ' motion-off';
+  if (split) {
+    const dual = Boolean(project) && summaries.every(summary => summary.agent);
+    const working = summaries.some(summary => summary.agent?.status === 'working');
+    return <div className={`agent-frame is-split${dual ? ' is-dual' : ''}${motionClass}`}>
+      <section className={`agent-card agent-card-split${working ? ' status-working' : ''}`} aria-label={dual ? 'Dual AI harness activity' : 'Split pane activity'}>
+        <div className="agent-work-scan" aria-hidden="true"/>
+        <header className="agent-card-top"><span><i/> {dual ? 'DUAL AI' : 'SPLIT VIEW'}</span>{dual ? <Link2 size={14}/> : <PanelsTopLeft size={14}/>}</header>
+        {dual && <div className="agent-project" title={project}><span>SHARED PROJECT</span><strong>{basename(project)}</strong></div>}
+        <div className="agent-team">{summaries.map(({pane, agent}, index) => <PaneSummary key={pane.id} pane={pane} agent={agent} index={index} focused={pane.id === activeId} now={now}/>)}</div>
+        {dual ? <>
+          <footer><span><Link2 size={10}/>2 AGENTS / ONE PROJECT</span><span className="agent-dual-signal" aria-hidden="true"><i/><i/></span></footer>
+          <svg className="agent-circuit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1H91L99 9V99H1Z" pathLength="400" vectorEffect="non-scaling-stroke"/></svg>
+        </> : <footer><span><PanelsTopLeft size={10}/>{panes.length} PANES</span></footer>}
+      </section>
+    </div>;
+  }
   if (!agent) return <div className="poster" aria-hidden="true"><div className="poster-top"><span>NO. 001 — XTERM</span><span>↗</span></div><div className="poster-main"><span>MAKE<br/>IT<br/>HAPPEN<span className="poster-period">.</span></span><div className="poster-orbit"/></div><MonolithPulse/><div className="poster-bottom"><span>LESS NOISE.<br/>MORE POSSIBILITIES.</span><div className="barcode"/></div><div className="poster-cross">+</div></div>;
-  const dual = peers.length > 1;
-  const working = dual ? peers.some(peer => peer.agent.status === 'working') : agent.status === 'working';
-  return <div className={`agent-frame ${dual ? 'is-dual' : ''} ${motion ? '' : 'motion-off'}`}>
-    <section className={`agent-card status-${working ? 'working' : agent.status} ${dual ? 'agent-card-dual' : ''}`} aria-label={dual ? 'Dual AI harness activity' : `${agent.name} harness activity`}>
+  return <div className={`agent-frame${motionClass}`}>
+    <section className={`agent-card status-${agent.status}`} aria-label={`${agent.name} harness activity`}>
     <div className="agent-work-scan" aria-hidden="true"/>
-    <header className="agent-card-top"><span><i/> {dual ? 'DUAL AI' : 'HARNESS'}</span>{dual ? <Link2 size={14}/> : <ArrowUpRight size={14}/>}</header>
-    {dual ? <>
-      <div className="agent-project" title={project}><span>SHARED PROJECT</span><strong>{project.split(/[\\/]/).filter(Boolean).at(-1) || 'Workspace'}</strong></div>
-      <div className="agent-team">{peers.map((peer, index) => <article className={`agent-peer ${peer.id === activeId ? 'is-focused' : ''}`} key={peer.id} aria-label={`${peer.agent.name} pane ${index + 1}`}>
-        <div className="agent-peer-heading"><div className={`agent-avatar provider-${peer.agent.provider}`}><AgentLogo agent={peer.agent}/></div><div><span>PANE {String(index + 1).padStart(2,'0')}</span><h3 title={peer.agent.name}>{peer.agent.name}</h3></div><time>{elapsed(now, peer.agent.startedAt)}</time></div>
-        <div className="agent-peer-model" title={peer.agent.model || 'Not reported'}><Cpu size={10}/><span>{peer.agent.model || 'Not reported'}</span></div>
-        <AgentStatus agent={peer.agent}/>
-      </article>)}</div>
-      <footer><span><Link2 size={10}/>2 AGENTS / ONE PROJECT</span><span className="agent-dual-signal" aria-hidden="true"><i/><i/></span></footer>
-    </> : <>
+    <header className="agent-card-top"><span><i/> HARNESS</span><ArrowUpRight size={14}/></header>
     <div className="agent-hero"><div className="agent-hero-art" aria-hidden="true"><span>+</span><i/><i/></div><div className="agent-identity"><div className={`agent-avatar provider-${agent.provider}`}><AgentLogo agent={agent}/></div><div><span>CONNECTED HARNESS</span><h3>{agent.name}</h3></div></div></div>
     <div className="agent-model"><div><Cpu size={11}/><span>LANGUAGE MODEL</span></div><strong title={agent.model ? agent.modelSource === 'reported' ? 'Model reported in this terminal' : 'Model specified in launch arguments' : 'This harness has not reported its model'}><span>{agent.model || 'Not reported'}</span><ChevronRight size={11}/></strong></div>
     <AgentStatus agent={agent}/>
     <footer><span><Activity size={10}/>{agent.activitySource === 'reported' ? 'LIVE AGENT SIGNAL' : agent.activitySource === 'terminal' ? 'TERMINAL ACTIVITY' : 'PROCESS CONNECTED'}</span><time>{elapsed(now, agent.startedAt)}</time></footer>
-    </>}
-    {dual && <svg className="agent-circuit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1H91L99 9V99H1Z" pathLength="400" vectorEffect="non-scaling-stroke"/></svg>}
   </section></div>;
 }
