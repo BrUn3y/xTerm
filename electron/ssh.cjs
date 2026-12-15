@@ -132,6 +132,8 @@ async function readSshConfig(request, {home = os.homedir(), cwd = home, readFile
     catch (error) { if (required || error.code !== 'ENOENT') complete = false; return; }
     if (text.length > 256 * 1024) { complete = false; return; }
     stack.add(file);
+    // Like OpenSSH, an included file's Host/Match lines do not change the including file's state.
+    const including = active;
     for (const line of text.split(/\r?\n/)) {
       const parts = tokens(line.replace(/^(\s*\w+)\s*=\s*/, '$1 '));
       if (!parts) { complete = false; continue; }
@@ -157,6 +159,7 @@ async function readSshConfig(request, {home = os.homedir(), cwd = home, readFile
         if (!Object.hasOwn(values, key)) values[key] = parts.join(' ');
       }
     }
+    active = including;
     stack.delete(file);
   }
   const custom = request.options.configFile;
