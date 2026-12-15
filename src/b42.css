@@ -1,0 +1,123 @@
+:root[data-visual-theme='b42'], .visual-b42 {
+  --paper: #f5eaf3;
+  --chrome: #f7eff5;
+  --surface: #fff7fa;
+  --surface-muted: #f0e4ef;
+  --selected: #ead8e7;
+  --hover: #f0e0ed;
+  --ink: #3c263b;
+  --secondary: #62425b;
+  --muted: #75546c;
+  --subtle: #84677e;
+  --line: #e2cfdf;
+  --line-strong: #b991ad;
+  --orange: #823e61;
+  --terminal: #fff8f2;
+  --file-code: #346451;
+  --file-json: #835931;
+  --b42-stem: #487564;
+  --b42-leaf: #84a990;
+  --b42-petal: #e8b0bf;
+  --b42-flower: #ac5881;
+  --b42-pollen: #97693e;
+  --b42-wash: #dedbc4;
+  --b42-bloom: #f6d8e6;
+  --b42-mark: #fff7fa;
+  --b42-serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+}
+:root[data-visual-theme='b42'][data-theme='dark'], .visual-b42.theme-dark {
+  --paper: #291d2e;
+  --chrome: #332439;
+  --surface: #39293f;
+  --surface-muted: #432f47;
+  --selected: #513750;
+  --hover: #473047;
+  --ink: #f7e8f0;
+  --secondary: #e4bed7;
+  --muted: #c9a6c1;
+  --subtle: #b895ac;
+  --line: #523951;
+  --line-strong: #815f7b;
+  --orange: #ecadc9;
+  --terminal: #221827;
+  --file-code: #a2d0b2;
+  --file-json: #e8bb94;
+  --b42-stem: #91bfa4;
+  --b42-leaf: #699482;
+  --b42-petal: #9a5c7d;
+  --b42-flower: #ce8ab4;
+  --b42-pollen: #e2b179;
+  --b42-wash: #464439;
+  --b42-bloom: #4b2d48;
+  --b42-mark: #291d2e;
+}
+
+.visual-b42.app { background: radial-gradient(ellipse at 65% -10%, var(--b42-bloom), transparent 62%), var(--paper); }
+.visual-b42 .main-workspace { background: transparent; }
+.visual-b42 .sidebar { background: color-mix(in srgb, var(--chrome) 86%, var(--b42-bloom)); }
+.visual-b42 .workspace-title h1 { font: 600 clamp(28px, 3vw, 43px)/1.05 var(--b42-serif); letter-spacing: -.045em; }
+.visual-b42 .workspace-eyebrow { color: var(--orange); letter-spacing: .15em; }
+.visual-b42 .workspace-eyebrow .orange-square { width: 8px; height: 8px; border-radius: 70% 12% 70% 60%; transform: rotate(-20deg); }
+.visual-b42 .brand-symbol { color: var(--orange); }
+.visual-b42 .nav-item { border-radius: 19px; }
+.visual-b42 .nav-item.selected { background: var(--orange); color: var(--b42-mark); }
+.visual-b42 .nav-item.selected :is(svg, .nav-count) { color: inherit; }
+.visual-b42 .nav-item.selected .nav-count { border-color: currentColor; }
+.visual-b42 .workspace-item { border-radius: 16px 22px 14px 19px; }
+.visual-b42 :is(.open-folder-button, .theme-toggle, .quick-command-bar > button) { border-radius: 999px; }
+.visual-b42 .terminal-workspace { border-radius: 26px 20px 29px 22px; border-color: var(--line); box-shadow: 0 13px 36px color-mix(in srgb, var(--ink) 10%, transparent); }
+.visual-b42 .terminal-tabs { padding-inline: 8px; }
+.visual-b42 .terminal-tab.active { border-radius: 16px 16px 0 0; }
+.visual-b42 .terminal-tab.active::before { top: auto; bottom: 0; left: 14px; right: 14px; height: 2px; border-radius: 999px; }
+.visual-b42 .terminal-bottom { background: var(--chrome); }
+.visual-b42 .explorer { border-radius: 21px 28px 18px 24px; }
+.visual-b42 :is(.explorer-header h2, .settings-title h2) { font-family: var(--b42-serif); letter-spacing: -.04em; }
+.visual-b42 .settings-panel { border-radius: 26px 0 0 26px; }
+.visual-b42 :is(.command-palette, .visual-theme-option) { border-radius: 16px; }
+.visual-b42 .theme-sample { border-radius: 13px; }
+.visual-b42 .theme-sample.light { background: #fff8f2; color: #823e61; }
+.visual-b42 .theme-sample.dark { background: #221827; color: #ecadc9; }
+.visual-b42 .theme-sample > span { background: currentColor; opacity: .52; }
+.visual-b42 .theme-sample > span:first-child { opacity: 1; }
+.visual-b42 .theme-sample > svg { color: inherit; }
+.visual-b42 .primary-button { color: var(--b42-mark); border-color: var(--orange); border-radius: 999px; }
+.visual-b42 .primary-button:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+.visual-b42 :is(.agent-card, .ssh-card, .remote-card) { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 24px 32px 18px 25px; clip-path: none; }
+.visual-b42 :is(.agent-card, .remote-card)::before { border: 0; }
+.visual-b42 .agent-hero-art > i { border-radius: 49% 42% 55% 48%; border-color: var(--line); }
+.visual-b42 :is(.agent-model, .agent-peer) { background: var(--surface-muted); border-color: var(--line); border-radius: 12px; }
+.visual-b42 .agent-peer.is-focused { border-color: var(--line-strong); background: var(--selected); }
+.visual-b42 :is(.agent-model > div, .agent-identity > div > span, .agent-hero-art > span, .agent-project > span, .agent-peer-heading > div > span, .agent-peer time, .agent-card > footer, .ssh-metadata dt) { color: var(--secondary); }
+.visual-b42 :is(.agent-card > footer, .ssh-card footer) { border-color: var(--line); }
+.visual-b42 :is(.agent-card-top i, .agent-status > i, .agent-meter > i, .agent-dual-signal > i) { background: var(--b42-stem); }
+.visual-b42 :is(.agent-status.is-working > i, .agent-meter.is-working > i) { background: var(--orange); }
+.visual-b42 .agent-frame:is(.is-dual, .is-shared) { --agent-glow: color-mix(in srgb, var(--orange) 45%, transparent); --agent-halo: color-mix(in srgb, var(--orange) 22%, transparent); }
+.visual-b42 .agent-card > svg.agent-circuit { stroke: var(--orange); filter: drop-shadow(0 0 2px var(--line-strong)); }
+.visual-b42 .agent-work-scan { background: linear-gradient(180deg, transparent 40%, var(--selected) 50%, transparent 57%); }
+.visual-b42 .remote-card { --remote-field: var(--surface-muted); --remote-field-ink: var(--ink); --remote-panel: var(--selected); }
+.visual-b42 .remote-card button { color: inherit; }
+
+.b42-flourish { align-self: stretch; flex: 1; min-width: 0; max-width: 360px; margin: 0 24px; pointer-events: none; }
+.b42-sprig { width: 130px; height: 27px; pointer-events: none; }
+.visual-b42 .b42-poster {
+  background: radial-gradient(ellipse at 76% 27%, var(--b42-bloom), transparent 64%), var(--surface);
+  border: 1px solid var(--line); border-radius: 32px 48px 34px 22px; clip-path: none; overflow: hidden;
+}
+.visual-b42 .b42-poster::before { border: 0; }
+.b42-poster > svg { display: block; width: 100%; height: 100%; }
+.b42-leaf { fill: var(--b42-leaf); }
+.b42-petal { fill: var(--b42-petal); }
+.b42-flower { fill: var(--b42-flower); }
+.b42-pollen { fill: var(--b42-pollen); }
+.b42-wash { fill: var(--b42-wash); opacity: .64; }
+.b42-stem, .b42-vein, .b42-cross, .b42-thread { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.b42-stem { stroke: var(--b42-stem); stroke-width: 1.55; }
+.b42-vein { stroke: var(--b42-stem); stroke-width: .8; }
+.b42-cross { stroke: var(--b42-mark); stroke-width: 2.65; }
+.b42-thread { stroke: var(--b42-pollen); stroke-width: .85; stroke-dasharray: 1.3 3.5; }
+.b42-plate-label { fill: var(--secondary); font: 500 8px var(--mono); letter-spacing: .13em; }
+.b42-plate-title { fill: var(--ink); font: italic 14px var(--b42-serif); }
+@media (max-width: 1100px) {
+  .b42-flourish { display: none; }
+}

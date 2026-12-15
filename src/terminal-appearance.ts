@@ -33,6 +33,7 @@ export function terminalViewLines(terminal: Terminal): string[] {
 }
 
 const names = ['black','red','green','yellow','blue','magenta','cyan','white','brightBlack','brightRed','brightGreen','brightYellow','brightBlue','brightMagenta','brightCyan','brightWhite'] as const;
+const lightPanels = {original: '#e9eddf', monolith: '#e3e4e5', b42: '#f0e4ef'};
 
 // Font block glyphs need not reach the cell edges in the DOM renderer. Paint
 // their exact cell rectangles while retaining the original selectable text.
@@ -67,7 +68,7 @@ export function adaptTerminalRows(root: HTMLElement, mode: Settings['theme'], st
       const background = span.style.backgroundColor || (bgClass ? +bgClass.slice(9) === 257 ? theme.foreground : ansiColor(+bgClass.slice(9), palette, theme.background, theme.foreground) : null);
       if (!background) continue;
       const foreground = span.style.color || (fgClass ? ansiColor(+fgClass.slice(9), palette, theme.background, theme.foreground) : theme.foreground);
-      const colors = lightPanelColors(background, foreground, visualTheme === 'monolith' ? '#e3e4e5' : '#e9eddf', theme.foreground);
+      const colors = lightPanelColors(background, foreground, lightPanels[visualTheme], theme.foreground);
       if (!colors) continue;
       span.classList.add('xterm-adapted-bg', 'xterm-adapted-fg');
       span.style.setProperty('--xterm-adapted-fg', colors.foreground);
