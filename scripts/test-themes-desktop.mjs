@@ -15,7 +15,7 @@ const quote = value => `'${value.replaceAll("'", "'\\''")}'`;
 const options = {
   executablePath,
   args: [...(executablePath ? [] : [root]), `--user-data-dir=${path.join(home, 'user-data')}`, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])], cwd: workspace,
-  env: {...process.env, HOME: home, ZDOTDIR: home, XDG_CONFIG_HOME: home, SHELL: '/bin/bash', XTERM_DEV_URL: '', ELECTRON_RUN_AS_NODE: '', XTERM_START_HIDDEN: '1'},
+  env: {...process.env, HOME: home, ZDOTDIR: home, XDG_CONFIG_HOME: home, SHELL: '/bin/bash', BASH_SILENCE_DEPRECATION_WARNING: '1', XTERM_DEV_URL: '', ELECTRON_RUN_AS_NODE: '', XTERM_START_HIDDEN: '1'},
 };
 let app;
 try {
@@ -75,7 +75,8 @@ try {
     await group.getByRole('button', {name: `${name} theme`, exact: true}).click();
     assert.equal(await group.getByRole('button', {name: `${name} theme`, exact: true}).getAttribute('aria-pressed'), 'true');
   };
-  for (const family of ['Monolith', 'Original']) {
+  const paper = {Original: {light: '#f3f2ed', dark: '#20221f'}, Monolith: {light: '#f4f4f3', dark: '#131518'}, B42: {light: '#f5eaf3', dark: '#291d2e'}};
+  for (const family of ['Monolith', 'B42', 'Original']) {
     await select(family);
     await page.screenshot({animations: 'disabled', path: path.join(output, `${family.toLowerCase()}-settings.png`)});
     await page.getByRole('button', {name: 'Close preferences', exact: true}).click();
@@ -83,15 +84,31 @@ try {
       if (await page.locator('html').getAttribute('data-theme') !== mode) await page.getByRole('button', {name: `Switch to ${mode} mode`, exact: true}).click();
       assert.equal(await page.locator('html').getAttribute('data-visual-theme'), family.toLowerCase());
       const colors = await page.locator('.app').evaluate(element => ({paper: getComputedStyle(element).getPropertyValue('--paper').trim(), ink: getComputedStyle(element).getPropertyValue('--ink').trim()}));
-      const expected = family === 'Monolith' ? mode === 'light' ? '#f4f4f3' : '#131518' : mode === 'light' ? '#f3f2ed' : '#20221f';
-      assert.equal(colors.paper, expected);
+      assert.equal(colors.paper, paper[family][mode]);
       assert.notEqual(colors.ink, colors.paper);
       await agent.getByText('Gemini 4 Hydrogen', {exact: true}).waitFor();
       assert.equal(await page.locator('.terminal-bottom > span').last().textContent(), pid, 'Theme changes preserve the native shell process');
       for (const size of [{width: 1480, height: 940}, {width: 980, height: 620}]) {
         await app.evaluate(({BrowserWindow}, size) => BrowserWindow.getAllWindows()[0].setSize(size.width, size.height), size);
         await page.screenshot({animations: 'disabled', path: path.join(output, `${family.toLowerCase()}-${mode}-${size.width}.png`)});
-        if (family === 'Monolith') {
+        if (family === 'B42') {
+          const artwork = await page.locator('.main-workspace').evaluate(element => {
+            const flourish = element.querySelector('.b42-flourish');
+            const sprig = element.querySelector('.b42-sprig');
+            const panes = element.querySelector('.terminal-panes').getBoundingClientRect();
+            return {
+              decorative: flourish?.getAttribute('aria-hidden') === 'true' && sprig?.getAttribute('aria-hidden') === 'true',
+              abovePanes: flourish?.getBoundingClientRect().bottom <= panes.top,
+              belowPanes: sprig?.getBoundingClientRect().top >= panes.bottom,
+              compact: innerWidth <= 1100,
+              flourishVisible: flourish?.getBoundingClientRect().width > 0,
+            };
+          });
+          assert.equal(artwork.decorative, true, 'The B42 illustrations are decorative');
+          assert.equal(artwork.abovePanes && artwork.belowPanes, true, 'The illustrations stay outside the terminal');
+          assert.equal(artwork.flourishVisible, !artwork.compact, 'The header keeps room for controls in compact windows');
+        }
+        if (family === 'Monolith' || family === 'B42') {
           const contrast = await page.evaluate(() => {
             const rgb = value => (value.match(/[\d.]+/g) || []).map(Number);
             const luminance = value => rgb(value).slice(0,3).map(channel => channel / 255).map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4).reduce((sum, value, index) => sum + value * [.2126,.7152,.0722][index], 0);
@@ -102,7 +119,7 @@ try {
               return {label: element.textContent, ratio: (Math.max(a,b) + .05) / (Math.min(a,b) + .05)};
             });
           });
-          assert.deepEqual(contrast.filter(value => value.ratio < 4.5), [], 'Monolith control labels and harness metadata keep readable contrast');
+          assert.deepEqual(contrast.filter(value => value.ratio < 4.5), [], `${family} control labels and harness metadata keep readable contrast`);
         }
       }
     }
@@ -139,12 +156,22 @@ try {
   await restored.getByRole('button', {name: 'Close preferences', exact: true}).click();
   assert.equal(await restored.locator('.monolith-artwork').isVisible(), false, 'Clean hides the technical artwork');
   await restored.getByRole('button', {name: 'Preferences', exact: false}).click();
+  await restored.getByRole('button', {name: 'B42 theme', exact: true}).click();
+  assert.equal(await restored.locator('.b42-flourish, .b42-sprig').count(), 0, 'Clean hides both B42 workspace illustrations');
+  await restored.getByLabel('Background texture', {exact: true}).selectOption('blueprint');
+  await restored.getByRole('button', {name: 'Close preferences', exact: true}).click();
+  await restored.locator('.b42-poster').waitFor();
+  for (const mode of ['dark', 'light']) {
+    if (await restored.locator('html').getAttribute('data-theme') !== mode) await restored.getByRole('button', {name: `Switch to ${mode} mode`, exact: true}).click();
+    await restored.screenshot({animations: 'disabled', path: path.join(output, `b42-workspace-${mode}.png`)});
+  }
+  await restored.getByRole('button', {name: 'Preferences', exact: false}).click();
   await restored.getByRole('button', {name: 'Reset defaults', exact: true}).click();
   await restored.getByRole('button', {name: 'Close preferences', exact: true}).click();
   assert.equal(await restored.locator('html').getAttribute('data-visual-theme'), 'original');
   assert.equal(await restored.locator('html').getAttribute('data-theme'), 'light');
   assert.deepEqual(errors, []);
-  console.log('PASS Themes: Original/Monolith × Light/Dark, Settings selection, live palette, compact layouts, shell process and buffer preservation, active harness and saved appearance after restart.');
+  console.log('PASS Themes: Original/Monolith/B42 × Light/Dark, Settings selection, live palette, compact layouts, shell process and buffer preservation, active harness and saved appearance after restart.');
 } catch (error) {
   await app?.firstWindow().then(page => page.screenshot({path: path.join(output, 'failure.png')})).catch(() => {});
   throw error;

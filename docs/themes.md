@@ -1,7 +1,7 @@
 # Visual themes
 
-Open **Preferences → Themes** to select **Original** or **Monolith**. The
-separate **Color mode** controls select Light or Dark for either theme. The
+Open **Preferences → Themes** to select **Original**, **Monolith**, or **B42**. The
+separate **Color mode** controls select Light or Dark for any theme. The
 toolbar's sun/moon control changes color mode while keeping the selected theme.
 Changing either setting keeps running shells, harnesses and terminal buffers.
 Selection is saved automatically. Reset defaults returns to Original / Light.
@@ -14,6 +14,12 @@ traces, rotating dial marks and tracking reticles extend the technical style.
 Motion takes cues from [this supplied reference](https://mx.pinterest.com/pin/80431543340421609/);
 no video or third-party footage is embedded. **Animate background** and system
 **Reduce Motion** disable the moving effects.
+
+B42 reinterprets the supplied poster's crosses, dots and diamonds as botanical
+illustrations. Soft curves and warm cream, rose and sage distinguish Light mode;
+Dark mode gives the same artwork a plum backdrop. With **Blueprint**, the
+workspace header and terminal footer feature hand-drawn sprigs outside the text
+area. **Clean** removes those decorations without changing the theme's colors.
 
 The artwork is native SVG/CSS and uses bundled fonts. It requires no
 external font or image downloads. Provider logos keep their original colors;
@@ -35,7 +41,7 @@ saved Light/Dark mode, typography, line spacing and motion settings.
 
 `npm test` checks migration, saved theme validation and terminal palettes.
 `npm run test:themes-desktop` runs the actual Electron application with a local
-PTY fixture. It covers both themes in both color modes, expanded and compact
+PTY fixture. It covers all themes in both color modes, expanded and compact
 windows, readable label contrast, active agent/model preservation, Dual AI,
 shell PID and scrollback preservation, and saved appearance after restarting.
 The screenshots above come from that controlled local workspace; their bottom

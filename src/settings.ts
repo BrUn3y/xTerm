@@ -20,7 +20,7 @@ export function loadSettings(): Settings {
       cursor: ['block','bar','underline'].includes(saved.cursor) ? saved.cursor : defaultSettings.cursor,
       // Legacy themes only styled the terminal; start the unified appearance in light mode.
       theme: ['light','dark'].includes(saved.theme) ? saved.theme : defaultSettings.theme,
-      visualTheme: ['original','monolith'].includes(saved.visualTheme) ? saved.visualTheme : defaultSettings.visualTheme,
+      visualTheme: ['original','monolith','b42'].includes(saved.visualTheme) ? saved.visualTheme : defaultSettings.visualTheme,
       background: ['blueprint','clean','contours'].includes(saved.background) ? saved.background : defaultSettings.background,
       showHidden: typeof saved.showHidden === 'boolean' ? saved.showHidden : false,
       scrollback: [1000,10000,50000].includes(saved.scrollback) ? saved.scrollback : 10000,
@@ -37,8 +37,13 @@ export const monolithColors = {
   light: {...themeColors.light, background: '#f4f4f3', foreground: '#1b1d20', cursor: '#17191c', selectionBackground: '#c9ccd1', black: '#232529', white: '#666a71', brightBlack: '#757980', brightWhite: '#15171a'},
   dark: {...themeColors.dark, background: '#131518', foreground: '#e2e4e8', cursor: '#f5f5f3', selectionBackground: '#51565e99', black: '#41454c', white: '#dce0e5', brightBlack: '#90969e', brightWhite: '#ffffff'},
 };
+export const b42Colors = {
+  light: {...themeColors.light, background: '#fff8f2', foreground: '#3c263b', cursor: '#823e61', selectionBackground: '#e9c9dc', black: '#3c263b', green: '#346451', magenta: '#823e61', white: '#75546c', brightWhite: '#3c263b'},
+  dark: {...themeColors.dark, background: '#221827', foreground: '#f7e8f0', cursor: '#ecadc9', selectionBackground: '#885d8277', black: '#4f3c50', green: '#a2d0b2', magenta: '#ecadc9', white: '#e4bed7', brightWhite: '#fff5fb'},
+};
+const visualPalettes = {original: themeColors, monolith: monolithColors, b42: b42Colors};
 export const terminalTheme = (settings: Pick<Settings, 'theme' | 'visualTheme'>) =>
-  (settings.visualTheme === 'monolith' ? monolithColors : themeColors)[settings.theme];
+  visualPalettes[settings.visualTheme][settings.theme];
 export const basename = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() || '/';
 export const shortPath = (path: string, home: string) => path === home ? '~' : path.startsWith(home + '/') ? '~' + path.slice(home.length) : path;
 export const quoteShell = (value: string) => "'" + value.replace(/'/g, "'\\''") + "'";
