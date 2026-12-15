@@ -86,6 +86,8 @@ Supported statuses are `running`, `working`, `ready`, `attention`, and `stopped`
 
 When two agents are visible in split panes in the same folder or Git root, **DUAL AI** shows both agents with independent icons, models and activity. Its warm border light highlights the shared project; separate worktrees and hidden tabs do not contribute. A scanning light appears while an agent is working. **Animate background** and system **Reduce Motion** disable moving effects, leaving a steady dual border glow.
 
+The status bar counts running agent sessions across **all tabs and split panes**, including hidden tabs and different projects. It appears only while at least one agent is running, and disappears at zero. Ready or waiting harnesses count while live; plain shells, SSH transports without a reported agent, and ended sessions do not. The [Discord Rich Presence plan](docs/discord-presence-plan.md) describes a future opt-in integration using the same total; Discord publishing is not implemented yet.
+
 Antigravity and Gemini CLI use artwork downloaded from their official Google websites, bundled locally with source notices in `src/assets/NOTICE.md`. Their visible footer models update live, including in narrow panes with wrapped lines.
 
 ## Remote Mode (beta)
