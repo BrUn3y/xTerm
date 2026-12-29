@@ -21,9 +21,9 @@ invent agent identities or scan additional operating-system processes.
 ## Delivered: Discord Rich Presence
 
 Discord Rich Presence is off by default. It shares only the xTerm name, logo,
-elapsed time, and optionally a single `1 Agent` / `N Agents` line. Unlike the
-local running counter, this count includes only sessions whose agent is
-actively `working`. The main process counts all live sessions on metadata
+elapsed time, and optionally a single `1 Agent` / `N Agents` line. From v0.12.0,
+this counts all detected open agent sessions, including agents waiting for
+input or approval. The main process counts all live sessions on metadata
 changes and session removal, regardless of the active tab or pane. At zero the
 count disappears but the xTerm card stays visible.
 
@@ -45,7 +45,7 @@ clears the activity. See the [setup instructions](../README.md#discord-rich-pres
 - `npm test` and `npm run build`: existing regression suite and both renderers.
 - `node --test tests/discord-presence.test.cjs`: simulated Discord client,
   exact payload, singular/plural counts, coalescing, and opt-out.
-- `npm run test:pty`: verifies the working count across two live PTY sessions.
+- `npm run test:pty`: verifies the open-agent count across two live PTY sessions.
 
 ## Official references
 
