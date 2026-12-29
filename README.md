@@ -2,10 +2,10 @@
 
 A desktop terminal built with Electron, React, TypeScript, xterm.js, and node-pty. An industrial interface in orange, paper, and carbon.
 
-[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.11.0/xTerm-0.11.0-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
+[Website & screenshots](https://brun3y.github.io/xTerm/) · [Download for Mac (Apple Silicon)](https://github.com/BrUn3y/xTerm/releases/download/v0.12.0/xTerm-0.12.0-arm64.dmg) · [Release notes](https://github.com/BrUn3y/xTerm/releases)
 
-Version `0.11.0` adds opt-in Discord Rich Presence with the xTerm logo, elapsed time, and number of working agents, while keeping the workspace features from `0.10.0`.
-See the [release notes](docs/releases/v0.11.0.md) for installation and validation.
+Version `0.12.0` adds Hermes support, fixes Codex model display names, shows folders in Sessions, and counts all open agent sessions in Discord Rich Presence.
+See the [release notes](docs/releases/v0.12.0.md) for installation and validation.
 Downloads include macOS Apple Silicon DMG/ZIP, Linux x64 AppImage and SHA-256
 checksums. Install updates manually; the in-app updater is still in development.
 
@@ -66,7 +66,7 @@ Source builds use IBM's official Bob artwork in the Bob card. The image is bundl
 locally for offline use and retains its proportions and colors in both themes.
 See [artwork source and validation](docs/bob-artwork.md).
 
-Automatic process detection covers Codex, Claude Code, Bob, Antigravity (`agy` / `antigravity`), Gemini CLI, OpenCode, Aider, Goose, GitHub Copilot, Cursor Agent, Amp, Cline, Droid, Qwen Code, Continue, Pi, OpenHands, and custom executables ending in `-agent` or `-harness`. Detection is limited to descendants in the terminal's foreground process group, so unrelated or background agents do not appear in the card.
+Automatic process detection covers Codex, Hermes, Claude Code, Bob, Antigravity (`agy` / `antigravity`), Gemini CLI, OpenCode, Aider, Goose, GitHub Copilot, Cursor Agent, Amp, Cline, Droid, Qwen Code, Continue, Pi, OpenHands, and custom executables ending in `-agent` or `-harness`. Detection is limited to descendants in the terminal's foreground process group, so unrelated or background agents do not appear in the card.
 
 OpenCode uses its bundled official mark. The card reads the model from the Build,
 Plan, Explore, or General composer row, retaining color boundaries to distinguish
@@ -92,13 +92,13 @@ Split a tab into up to four panes with **⌘ D**. Two panes can be side by side 
 
 The sidebar card lists every visible pane in order and highlights the focused one. It shows each terminal's shell, working directory (hover for the full path), and session status, or each agent's icon, model, activity, and elapsed time. A shared-project border appears when all panes run agents in the same folder or Git root; separate worktrees and hidden tabs do not contribute. A scanning light appears while an agent is working. The scan and glow intensify when three agents are working and reach their strongest level at four. **Animate background** and system **Reduce Motion** stop moving effects without removing the steady glow.
 
-The status bar counts running agent sessions across **all tabs and split panes**, including hidden tabs and different projects. It appears only while at least one agent is running, and disappears at zero. Ready or waiting harnesses count while live; plain shells, SSH transports without a reported agent, and ended sessions do not. This broader running total stays local; the optional Discord integration counts only actively working agents.
+The status bar counts running agent sessions across **all tabs and split panes**, including hidden tabs and different projects. It appears only while at least one agent is running, and disappears at zero. Ready or waiting harnesses count while live; plain shells, SSH transports without a reported agent, and ended sessions do not. The optional Discord integration also counts open agent sessions.
 
 Antigravity, Gemini CLI, and Pi use official marks bundled locally with source notices in `src/assets/NOTICE.md`. For Antigravity and Gemini CLI, visible footer models update live, including in narrow panes with wrapped lines.
 
 ## Discord Rich Presence
 
-Open **Preferences → Integrations** and turn on **Discord Rich Presence** to show the xTerm name, logo, and elapsed time. The same card shows `1 Agent`, `2 Agents`, and so on when agents are actively working in any tab or split pane. Ready or waiting agents do not count, and the count is hidden at zero. The Discord desktop app must be running with activity sharing enabled. If you previously added xTerm under **Registered Games**, remove that entry to avoid the generic game card.
+Open **Preferences → Integrations** and turn on **Discord Rich Presence** to show the xTerm name, logo, and elapsed time. The same card shows `1 Agent`, `2 Agents`, and so on for open agent sessions in any tab or split pane, including agents waiting for input or approval. The count disappears when the last agent exits or its terminal closes. The Discord desktop app must be running with activity sharing enabled. If you previously added xTerm under **Registered Games**, remove that entry to avoid the generic game card.
 
 This setting is off by default. xTerm connects to the local Discord desktop client and does not share commands, output, working directories, project names, or individual agent information. Turning off the setting or closing the xTerm window clears its Rich Presence.
 
