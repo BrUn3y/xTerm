@@ -16,7 +16,7 @@ const send = (channel, payload) => { if (window && !window.isDestroyed()) window
 const sessions = createSessionManager({
   send, defaultCwd: () => app.isPackaged ? os.homedir() : process.cwd(), version: () => app.getVersion(),
 });
-const syncDiscordAgents = () => discordPresence.setWorkingAgents(sessions.workingAgentCount());
+const syncDiscordAgents = () => discordPresence.setRunningAgents(sessions.runningAgentCount());
 sessions.events.on('metadata', syncDiscordAgents);
 sessions.events.on('removed', syncDiscordAgents);
 

@@ -36,7 +36,7 @@ class DiscordPresence {
   #retry;
   #update;
   #startedAt = null;
-  #workingAgents = 0;
+  #runningAgents = 0;
   #lastPublish = -Infinity;
 
   constructor({paths = discordPaths(), retryDelay = 15000, minUpdateInterval = 5000} = {}) {
@@ -66,22 +66,22 @@ class DiscordPresence {
     }
   }
 
-  setWorkingAgents(count) {
-    if (count === this.#workingAgents) return;
-    this.#workingAgents = count;
+  setRunningAgents(count) {
+    if (count === this.#runningAgents) return;
+    this.#runningAgents = count;
     this.#flush();
   }
 
   #flush() {
     clearTimeout(this.#update);
     const connection = this.#connection;
-    if (!connection?.ready || connection.pending || connection.sentCount === this.#workingAgents) return;
+    if (!connection?.ready || connection.pending || connection.sentCount === this.#runningAgents) return;
     const wait = this.#lastPublish + this.minUpdateInterval - performance.now();
     if (wait > 0) {
       this.#update = setTimeout(() => this.#flush(), Math.ceil(wait)).unref();
       return;
     }
-    const count = this.#workingAgents;
+    const count = this.#runningAgents;
     this.#lastPublish = performance.now();
     connection.sentCount = count;
     connection.pending = randomUUID();
