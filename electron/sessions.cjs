@@ -276,10 +276,10 @@ function createSessionManager({send, defaultCwd, version}) {
   }
 
   const clear = id => sessions.get(id)?.screen.enqueue({type: 'clear'});
-  const workingAgentCount = () => [...sessions.values()].filter(session => session.agent?.status === 'working').length;
+  const runningAgentCount = () => [...sessions.values()].filter(session => session.agent).length;
 
   return {create, refreshAgents, destroySession, destroyAll, write, resize, clear, reportView, setController, navigate, openEditor, saveEditor,
-    events, workingAgentCount, get: id => sessions.get(id)};
+    events, runningAgentCount, get: id => sessions.get(id)};
 }
 
 module.exports = {createSessionManager, folder};
