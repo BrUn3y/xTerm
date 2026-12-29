@@ -5,6 +5,13 @@ const {identifyHarness, modelFromArgs, parseProcessTable, findHarness, modelFrom
 test('identify native and interpreted harnesses without matching text in prompts', () => {
   for (const [command, expected] of [
     ['/Users/me/.local/bin/codex --model gpt-6.2', 'codex'],
+    ['/Users/me/.local/bin/hermes chat --model nous/model', 'hermes'],
+    ['hermes-agent --model nous/model', 'hermes'],
+    ['python3 /home/me/.local/bin/hermes chat', 'hermes'],
+    ['python3 -m hermes_cli', 'hermes'],
+    ['python3 -m hermes_cli.main chat', 'hermes'],
+    ['python3 /home/me/hermes-agent/hermes_cli/main.py chat', 'hermes'],
+    ['python3 /home/me/hermes-agent/cli.py', 'hermes'],
     ['claude --model claude-sonnet-4-6', 'claude'],
     ['node /opt/homebrew/lib/node_modules/bobshell/dist/bob.js chat', 'bob'],
     ['node /opt/homebrew/bin/bob', 'bob'],
@@ -20,6 +27,9 @@ test('identify native and interpreted harnesses without matching text in prompts
   assert.equal(identifyHarness('echo claude --model secret'), null);
   assert.equal(identifyHarness('zsh -c codex'), null);
   assert.equal(identifyHarness('node server.js --prompt "agy antigravity gemini"'), null);
+  assert.equal(identifyHarness('python3 server.py --prompt "hermes hermes_cli.main"'), null);
+  assert.equal(identifyHarness('python3 /home/me/hermes-agent/tools/terminal.py'), null);
+  assert.equal(identifyHarness('echo hermes --model fake'), null);
 });
 
 test('Google CLI models come from their headers and footer columns, including live changes', () => {
@@ -56,6 +66,9 @@ test('read only explicitly supplied model arguments', () => {
   assert.equal(modelFromArgs('bob chat'), null);
   assert.equal(modelFromArgs('python -m aider'), null);
   assert.equal(modelFromArgs('python -m aider --model provider/real-model'), 'provider/real-model');
+  assert.equal(modelFromArgs('python3 -m hermes_cli.main chat'), null);
+  assert.equal(identifyHarness('python3 -m hermes_cli.main chat -m nous/model').model, 'nous/model');
+  assert.equal(identifyHarness('hermes --model=nous/model').model, 'nous/model');
   assert.equal(modelFromArgs('codex --model "bad\x1b[31mvalue"'), null);
 });
 
@@ -84,6 +97,14 @@ test('detect model headers, not model names mentioned in arbitrary output', () =
 });
 
 test('read the live Codex footer model shown in the reported screenshots', () => {
+  for (const effort of ['', 'none ', 'minimal ', 'low ', 'medium ', 'high ', 'xhigh ', 'max ', 'extra high ', 'extra-high ']) {
+    assert.equal(modelFromOutput(`GPT-6.1 Sol ${effort}· ~/Projects/xTerm`, 'codex'), 'GPT-6.1 Sol');
+  }
+  assert.equal(modelFromOutput('\x1b[25;2H\x1b[33mGPT-6.1 Sol\x1b[0m high · ~/Projects/xTerm', 'codex'), 'GPT-6.1 Sol');
+  assert.equal(modelFromOutput('GPT-6.1 Sol\t high\t · ~/Projects/xTerm', 'codex'), 'GPT-6.1 Sol');
+  assert.equal(modelFromOutput('GPT-6.1 Sol high · ~\r\nGPT-6.2 medium · ~/project', 'codex'), 'GPT-6.2');
+  assert.equal(modelFromOutput('Use GPT-6.1 Sol to solve this problem.', 'codex'), null);
+  assert.equal(modelFromOutput('GPT-6.1 Sol high · ~', 'hermes'), null);
   assert.equal(modelFromOutput('GPT-6.1-Sol high · ~', 'codex'), 'GPT-6.1-Sol');
   assert.equal(modelFromOutput('  GPT-6.1-Sol high · ~ · List files', 'codex'), 'GPT-6.1-Sol');
   assert.equal(modelFromOutput('\x1b[25;2H\x1b[38;5;214mGPT-6.1-Sol\x1b[0m high · ~', 'codex'), 'GPT-6.1-Sol');
@@ -94,15 +115,41 @@ test('read the live Codex footer model shown in the reported screenshots', () =>
 });
 
 test('Codex footer detection survives arbitrary PTY chunk boundaries and model changes', () => {
-  const footer = '\x1b[20;1H\x1b[33mGPT-6.1-Sol\x1b[0m high · ~';
+  const footer = '\x1b[20;1H\x1b[33mGPT-6.1 Sol\x1b[0m high · ~';
   for (let size = 1; size <= footer.length; size++) {
     const monitor = new AgentMonitor(() => {});
     monitor.setProcess({pid:42, provider:'codex', name:'Codex', model:null});
     for (let offset = 0; offset < footer.length; offset += size) monitor.observeOutput(footer.slice(offset,offset+size));
-    assert.equal(monitor.agent.model, 'GPT-6.1-Sol');
+    assert.equal(monitor.agent.model, 'GPT-6.1 Sol');
     monitor.observeOutput('\r\x1b[2KGPT-6.2 high · ~');
     assert.equal(monitor.agent.model, 'GPT-6.2');
   }
+});
+
+test('Hermes status bar models and aliases are scoped to Hermes and exclude truncated labels', () => {
+  for (const [output, model] of [
+    ['☤ claude-opus-4-6 │ 0% context │ 0:03', 'claude-opus-4-6'],
+    ['☤ nous/model · 2% context · 0:03', 'nous/model'],
+    ['85% │ ☤ my local model │ 0% context', 'my local model'],
+    ['\x1b[25;1H☤ \x1b[33mQwen3:32b\x1b[0m │ 0%', 'Qwen3:32b'],
+    ['☤\t Claude Opus 4.6\t │ 2%', 'Claude Opus 4.6'],
+    ['☤ local-model', 'local-model'],
+    ['☤ a-very-long-model-name-t... │ 2%', null],
+    ['☤ incomplete… │ 2%', null],
+    ['☤ Hermes', null],
+    ['☤ unknown', null],
+    ['Consider nous/model or Hermes for this task', null],
+  ]) assert.equal(modelFromOutput(output, 'hermes'), model, output);
+  assert.equal(modelFromOutput('☤ nous/model │ 0%', 'codex'), null);
+  const monitor = new AgentMonitor(() => {});
+  for (const character of '☤ nous/live-model │ 0% context') monitor.observeOutput(character);
+  monitor.setProcess({pid: 42, provider: 'hermes', name: 'Hermes', model: 'launch-model'});
+  assert.equal(monitor.agent.model, 'nous/live-model');
+  assert.equal(monitor.agent.modelSource, 'reported');
+  monitor.observeScreen('☤ switched-model │ 2% context');
+  assert.equal(monitor.agent.model, 'switched-model');
+  monitor.setProcess(null);
+  assert.equal(monitor.agent, null);
 });
 
 test('agent lifecycle reports model and activity, then clears on shell return', () => {
@@ -150,8 +197,8 @@ test('rendered terminal footer resolves models split apart by TUI cursor drawing
   monitor.setProcess({pid:1,provider:'codex',name:'Codex',model:null});
   monitor.observeOutput('G\x1b[1;2HP\x1b[1;3HT\x1b[1;4H-\x1b[1;5H6');
   assert.equal(monitor.agent.model,null);
-  monitor.observeScreen('Ask Codex to do anything\nGPT-6.1-Sol high · ~/project');
-  assert.equal(monitor.agent.model,'GPT-6.1-Sol');
+  monitor.observeScreen('Ask Codex to do anything\nGPT-6.1 Sol\t high\t · ~/project');
+  assert.equal(monitor.agent.model,'GPT-6.1 Sol');
   monitor.observeScreen('Ask Codex to do anything\nGPT-6.2 high · ~/project');
   assert.equal(monitor.agent.model,'GPT-6.2');
   monitor.reset(); assert.equal(monitor.agent,null); assert.equal(monitor.screen,'');

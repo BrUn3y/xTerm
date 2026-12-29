@@ -3,6 +3,7 @@ const { stripVTControlCharacters } = require('node:util');
 
 const providers = [
   { id: 'codex', name: 'Codex', commands: ['codex'], paths: ['@openai/codex/'] },
+  { id: 'hermes', name: 'Hermes', commands: ['hermes', 'hermes-agent', 'hermes_cli', 'hermes_cli.main'], paths: ['hermes_cli/main.py', 'hermes_cli/__main__.py', 'hermes-agent/cli.py', 'hermes-agent/run_agent.py'] },
   { id: 'claude', name: 'Claude Code', commands: ['claude', 'claude-code'], paths: ['@anthropic-ai/claude-code/'] },
   { id: 'bob', name: 'Bob', commands: ['bob', 'bob-shell'], paths: ['bobshell/'] },
   { id: 'antigravity', name: 'Antigravity', commands: ['agy', 'antigravity'], paths: [] },
@@ -107,11 +108,20 @@ function modelFromOutput(output, provider) {
     }
     const labeled = /^(?:model|using model|active model|selected model)\s*[:=]\s*["']?([\w][\w./:@+-]*)/i.exec(line);
     if (labeled) return safeModel(labeled[1]);
+    if (provider === 'hermes') {
+      // Hermes' live status bar prefixes the model (or configured alias) with ☤.
+      // Never publish a shortened identifier as though it were the full model.
+      const footer = /(?:^|[│·]\s*)☤\s+([^│·]+?)(?=\s*(?:[│·]|$))/.exec(line);
+      if (footer && !/(?:\.{3}|…)\s*$/.test(footer[1]) && !/^(?:Hermes|unknown)$/i.test(footer[1].trim())) {
+        const model = safeModel(footer[1].trim().replace(/\s+/g, ' '));
+        if (model) return model;
+      }
+    }
     if (provider === 'codex') {
-      // Codex renders the live model in its footer, e.g. "GPT-6.1-Sol high · ~".
+      // Codex display names may contain spaces, e.g. "GPT-6.1 Sol high · ~".
       // Require the footer separator so model names mentioned in prose are ignored.
-      const footers = [...line.matchAll(/(?:^|[^\w-])((?:gpt-\d[\w.-]*|o[134](?:-[\w.-]+)?))\s+(?:(?:none|minimal|low|medium|high|xhigh|max|extra[- ]high)\s+)?[·•](?=\s|$)/gi)];
-      if (footers.length) return safeModel(footers.at(-1)[1]);
+      const footers = [...line.matchAll(/(?:^|[^\w-])((?:gpt-\d[\w.-]*|o[134](?:-[\w.-]+)?)(?:[ \t]+[a-z][\w.-]*)*?)[ \t]+(?:(?:none|minimal|low|medium|high|xhigh|max|extra[- ]high)[ \t]+)?[·•](?=\s|$)/gi)];
+      if (footers.length) return safeModel(footers.at(-1)[1].replace(/\s+/g, ' '));
     }
     if (provider === 'claude') {
       const pretty = /^(?:[✻✳*]\s*)?((?:Opus|Sonnet|Haiku)\s+\d+(?:[.-]\d+)*)(?:\s|$|[·|])/i.exec(line);
