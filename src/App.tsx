@@ -257,7 +257,11 @@ export default function App() {
           {projects.filter(project => project !== home).map(project => <div className="pinned-project" key={project}><button className="workspace-shortcut" title={project} onClick={() => navigate(project)}><Folder size={14}/><span>{basename(project)}</span></button><button className="icon-button remove-project" title="Remove saved workspace" onClick={() => setProjects(current => current.filter(item => item !== project))}><X size={11}/></button></div>)}
         </div>
         <div className="sidebar-section sessions-section"><div className="sidebar-label"><span>SESSIONS</span><button className="icon-button" title="New session (⌘ T)" onClick={() => newTab()}><Plus size={14}/></button></div>
-          <div className="session-list">{tabs.map((tab, index) => <button key={tab.id} className={`session-item ${tab.id === activeTabId ? 'selected' : ''}`} onClick={() => setActiveTabId(tab.id)}><span className="session-line"/><TerminalSquare size={14}/><span>{basename(tab.panes.find(pane => pane.id === tab.activePane)?.shell || shell)}<small>{tab.panes.length > 1 ? ' / split' : ` / ${String(index + 1).padStart(2,'0')}`}</small></span><i className={tab.panes.some(pane => pane.status === 'running') ? 'live-dot' : 'idle-dot'}/></button>)}</div>
+          <div className="session-list">{tabs.map((tab, index) => {
+            const pane = tab.panes.find(pane => pane.id === tab.activePane) || tab.panes[0];
+            const directory = pane?.cwd || '';
+            return <button key={tab.id} title={directory} className={`session-item ${tab.id === activeTabId ? 'selected' : ''}`} onClick={() => setActiveTabId(tab.id)}><span className="session-line"/><TerminalSquare size={14}/><span className="session-name">{directory ? basename(directory) : basename(pane?.shell || shell)}</span><small>{tab.panes.length > 1 ? '/ split' : `/ ${String(index + 1).padStart(2,'0')}`}</small><i className={tab.panes.some(pane => pane.status === 'running') ? 'live-dot' : 'idle-dot'}/></button>;
+          })}</div>
           <button className="new-session" onClick={() => newTab()}><Plus size={13}/><span>New session</span><kbd>⌘ T</kbd></button>
         </div>
         <div className="harness-slot" ref={remoteSlot} tabIndex={-1}>

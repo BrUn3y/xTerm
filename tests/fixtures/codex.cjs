@@ -8,7 +8,7 @@ process.stdout.write('\x1b[48;2;6;95;70m\x1b[97m SEMANTIC GREEN — Preserve thi
 if (process.argv.includes('--paint-footer')) {
   // Cursor-per-character drawing deliberately cannot be parsed as a raw model string.
   process.stdout.write('Waiting for input\r\n');
-  const footer='GPT-6.1-Sol high · ~';
+  const footer=process.argv.includes('--spaced-model') ? 'GPT-6.1 Sol high · ~' : 'GPT-6.1-Sol high · ~';
   const drawFooter=()=>{const row=Math.max(10,(process.stdout.rows||25)-2);for(let index=0;index<footer.length;index++) process.stdout.write(`\x1b[${row};${index+2}H${footer[index]}`);};
   drawFooter();process.stdout.on('resize',drawFooter);
 } else process.stdout.write('\x1b[33mGPT-6.1-Sol\x1b[0m high · ~\r\nWaiting for input\r\n');

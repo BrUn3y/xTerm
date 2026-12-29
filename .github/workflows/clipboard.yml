@@ -9,6 +9,7 @@ on:
       - 'scripts/test-clipboard-desktop.mjs'
       - 'scripts/test-opencode-desktop.mjs'
       - 'scripts/test-google-agents-desktop.mjs'
+      - 'scripts/test-hermes-desktop.mjs'
       - 'scripts/test-themes-desktop.mjs'
       - 'scripts/test-history-desktop.mjs'
       - 'package*.json'
@@ -58,6 +59,12 @@ jobs:
       - name: Google CLI and Dual AI on Linux
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:google-agents-desktop
+      - name: Hermes, Codex models and session folders on macOS
+        if: runner.os == 'macOS'
+        run: npm run test:hermes-desktop
+      - name: Hermes, Codex models and session folders on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:hermes-desktop
       - name: Visual themes on macOS
         if: runner.os == 'macOS'
         run: npm run test:themes-desktop

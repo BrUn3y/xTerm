@@ -74,7 +74,9 @@ model display names from custom provider names. Centered composers remain visibl
 to detection in tall windows. Full-screen applications use compact cell spacing
 and continuous block glyphs; returning to the shell restores your line spacing.
 
-Models are read from `--model`, `-m`, Codex's `-c model=...`, recognizable model headers, or the live Codex footer (for example, `GPT-6.1-Sol high · ~`). The bottom terminal rows are also read through xterm.js's public buffer API so models remain detectable when a harness draws its footer character by character with cursor positioning. If a harness does not expose its model, the card says **Not reported**. It does not guess from account settings. **Working**, **Ready for input**, and **Needs attention** use terminal signals; when precise activity is unavailable, the neutral status is **Running**. These signals are a best-effort interpretation of each CLI's output, not provider API telemetry. Automatic process detection uses `ps` on macOS/Linux; Windows harnesses can use the reporting protocol below.
+Hermes is detected through `hermes`, `hermes-agent`, and Python launches of `hermes_cli`. Its card reads the model or alias from the live `☤` status bar and follows model switches. Truncated status labels are skipped; an explicit launch model remains available as a fallback.
+
+Models are read from `--model`, `-m`, Codex's `-c model=...`, recognizable model headers, or the live Codex footer (for example, `GPT-6.1 Sol high · ~` or `GPT-6.1-Sol high · ~`). The bottom terminal rows are also read through xterm.js's public buffer API so models remain detectable when a harness draws its footer character by character with cursor positioning. If a harness does not expose its model, the card says **Not reported**. It does not guess from account settings. **Working**, **Ready for input**, and **Needs attention** use terminal signals; when precise activity is unavailable, the neutral status is **Running**. These signals are a best-effort interpretation of each CLI's output, not provider API telemetry. Automatic process detection uses `ps` on macOS/Linux; Windows harnesses can use the reporting protocol below.
 
 Any other harness can report exact status through the terminal, without changing its business logic, by emitting an OSC sequence from its wrapper or lifecycle hooks:
 
@@ -85,6 +87,8 @@ printf '\033]777;xterm-agent;{"name":"My Harness","model":"provider/model","stat
 Supported statuses are `running`, `working`, `ready`, `attention`, and `stopped`. The model field is optional. Send `stopped` when the harness exits, or return to the shell prompt. Reports are scoped to the terminal that emits them; the application does not read global agent conversations or credentials.
 
 Split a tab into up to four panes with **⌘ D**. Two panes can be side by side or stacked using **Change split orientation**. With three panes, the first spans the top and the other two sit below; four panes form a 2×2 grid.
+
+**Sessions** shows each tab's current folder, updating after `cd` and when you focus another split pane. Hover over the name for its full path. Long names are shortened visually while the session number or split indicator stays visible.
 
 The sidebar card lists every visible pane in order and highlights the focused one. It shows each terminal's shell, working directory (hover for the full path), and session status, or each agent's icon, model, activity, and elapsed time. A shared-project border appears when all panes run agents in the same folder or Git root; separate worktrees and hidden tabs do not contribute. A scanning light appears while an agent is working. The scan and glow intensify when three agents are working and reach their strongest level at four. **Animate background** and system **Reduce Motion** stop moving effects without removing the steady glow.
 
