@@ -8,8 +8,9 @@ import antigravityLogo from '../assets/antigravity.svg';
 import geminiLogo from '../assets/gemini-cli.png';
 import piLogo from '../assets/pi.svg';
 import { basename } from '../settings';
-import type { AgentInfo, Pane, PaneStatus } from '../types';
+import type { AgentInfo, Pane, PaneStatus, Settings } from '../types';
 import {MonolithPulse} from './MonolithArtwork';
+import {B42Poster} from './B42Artwork';
 
 export const agentStatusLabels = {working: 'Working', ready: 'Ready for input', attention: 'Needs attention', running: 'Running'};
 export function AgentLogo({agent}: {agent: AgentInfo}) {
@@ -56,9 +57,9 @@ function PaneSummary({pane, agent, index, focused, now}: {pane: Pane; agent: Age
 interface Props {
   agent: AgentInfo | null;
   panes?: Pane[];
-  project?: string; activeId?: string; motion?: boolean;
+  project?: string; activeId?: string; motion?: boolean; visualTheme?: Settings['visualTheme'];
 }
-export default function AgentCard({agent, panes = [], project = '', activeId, motion = true}: Props) {
+export default function AgentCard({agent, panes = [], project = '', activeId, motion = true, visualTheme}: Props) {
   const split = panes.length > 1;
   const summaries = split ? panes.map(pane => ({pane, agent: pane.status === 'running' && !pane.ssh ? pane.agent || null : null})) : [];
   const tracksElapsed = split ? summaries.some(summary => summary.agent) : Boolean(agent);
@@ -91,6 +92,7 @@ export default function AgentCard({agent, panes = [], project = '', activeId, mo
       </section>
     </div>;
   }
+  if (!agent && visualTheme === 'b42') return <B42Poster/>;
   if (!agent) return <div className="poster" aria-hidden="true"><div className="poster-top"><span>NO. 001 — XTERM</span><span>↗</span></div><div className="poster-main"><span>MAKE<br/>IT<br/>HAPPEN<span className="poster-period">.</span></span><div className="poster-orbit"/></div><MonolithPulse/><div className="poster-bottom"><span>LESS NOISE.<br/>MORE POSSIBILITIES.</span><div className="barcode"/></div><div className="poster-cross">+</div></div>;
   return <div className={`agent-frame${motionClass}`}>
     <section className={`agent-card status-${agent.status}`} aria-label={`${agent.name} harness activity`}>
